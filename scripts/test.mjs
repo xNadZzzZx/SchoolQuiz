@@ -6,6 +6,7 @@ await import('../docs/modules/theory.js');
 await import('../docs/modules/mixed.js');
 await import('../docs/quiz-core.js');
 await import('../docs/profiles.js');
+await import('../docs/subjects.js');
 const {questions,pickChoices,sourceModule,hasMap}=window.QuizCore;
 const [europe,regions,cities,mixed,theory,allMixed]=window.QUIZ_MODULES;
 assert.equal(europe.id,'europe');
@@ -62,6 +63,7 @@ for (const m of window.QUIZ_MODULES) {
 const buttons=new Map();
 let html='';
 const root={set innerHTML(value){html=value;buttons.clear();},get innerHTML(){return html;},querySelectorAll(selector){
+  if(selector==='[data-subject]') return [...html.matchAll(/data-subject="([^"]+)"/g)].map(m=>{const b={dataset:{subject:m[1]}};buttons.set('subject:'+m[1],b);return b;});
   if(selector==='[data-mode]') return [...html.matchAll(/data-m="([^"]+)" data-mode="([^"]+)"/g)].map(m=>{const b={dataset:{m:m[1],mode:m[2]}};buttons.set(m[1]+':'+m[2],b);return b;});
   if(selector==='[data-answer]') return [...html.matchAll(/data-answer="(\d+)"/g)].map(m=>{const b={dataset:{answer:m[1]}};buttons.set('answer:'+m[1],b);return b;});
   return [];
@@ -88,6 +90,15 @@ assert.equal(P.progress(reloaded,'europe').best,40);
 assert.throws(()=>P.add(reloaded,'drugi'));
 memory.clear();
 await import('../docs/app.js');
+assert.ok(html.includes('Wybierz przedmiot'));
+assert.ok(html.includes('Matematyka')&&html.includes('Fizyka')&&html.includes('Chemia'));
+assert.equal(window.SchoolQuizSubjects.primaryCount(window.QUIZ_MODULES),147);
+buttons.get('subject:math').onclick();
+assert.ok(html.includes('W przygotowaniu'));
+assert.ok(!html.includes('data-mode='));
+buttons.get('all-subjects').onclick();
+buttons.get('subject:geography').onclick();
+assert.ok(html.includes('Państwa Europy')&&html.includes('Wielki test mieszany'));
 for (const module of window.QUIZ_MODULES) {
   const count=questions(module).length;
   buttons.get(module.id+':all').onclick();
@@ -106,6 +117,7 @@ for (const module of window.QUIZ_MODULES) {
   assert.equal(maps,questions(module).filter(q=>hasMap(module,q)).length);
   buttons.get('home').onclick();
 }
+buttons.get('all-subjects').onclick();
 const first=P.load(localStorage);
 assert.equal(P.progress(first,'all-mixed').rounds,1);
 assert.equal(P.progress(first,'all-mixed').history[0].total,147);

@@ -1,8 +1,11 @@
-# SchoolQuiz 1.3.1
+# SchoolQuiz 1.4.0
 
 Polska gra edukacyjna na Androida i do przeglądarki. Bez reklam i konta internetowego; nauka offline. Lokalne profile graczy z niezależnym zapisem wyników, rekordów, powtórek i historii (do 100 ostatnich rund na rozdział). Dotychczasowy zapis jest przypisywany profilowi „Gracz 1”, którego nazwę można zmienić bezpośrednio w menu głównym przyciskiem „Zmień imię”, a następnie „Zapisz imię”. Zmiana imienia nie resetuje statystyk. Usunięcie aplikacji może usunąć dane.
 
-## Rozdziały
+## Przedmioty
+Menu Klasa 7 · Tyczyn: Geografia (147 pytań), Matematyka, Fizyka, Chemia, Biologia, Historia, Język polski, Język angielski i Pozostałe przedmioty. Poza geografią sekcje oczekują na materiały. Rejestr w `docs/subjects.js`; nowe moduły mają `subjectId` odpowiadający przedmiotowi.
+
+## Rozdziały geografii
 - Państwa Europy: 47 pytań, bez Cypru.
 - Województwa Polski: 16 województw na mapie.
 - Miasta wojewódzkie: 18 miast na mapie i 16 pytań o siedziby władz województw, w tym Bydgoszcz i Toruń oraz Gorzów Wielkopolski i Zielona Góra.
