@@ -5,6 +5,7 @@ await import('../docs/modules/poland.js');
 await import('../docs/modules/theory.js');
 await import('../docs/modules/mixed.js');
 await import('../docs/quiz-core.js');
+await import('../docs/profiles.js');
 const {questions,pickChoices,sourceModule,hasMap}=window.QuizCore;
 const [europe,regions,cities,mixed,theory,allMixed]=window.QUIZ_MODULES;
 assert.equal(europe.id,'europe');
@@ -30,6 +31,9 @@ assert.equal(allMixed.id,'all-mixed');
 assert.equal(questions(allMixed).length,147);
 assert.equal(questions(allMixed).filter(q=>hasMap(allMixed,q)).length,97);
 assert.equal(questions(allMixed).filter(q=>!hasMap(allMixed,q)).length,50);
+let seed=123456789;
+const originalRandom=Math.random;
+Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 for (const m of window.QUIZ_MODULES) {
   const all=questions(m);
   assert.equal(new Set(all.map(q=>q.id)).size,all.length);
@@ -41,13 +45,16 @@ for (const m of window.QUIZ_MODULES) {
     }else{
       assert.ok(q.prompt&&q.explanation,q.id);
     }
-    for(let i=0;i<30;i++){
+    const positions=new Set();
+    for(let i=0;i<120;i++){
       const options=pickChoices(m,q);
       assert.equal(options.length,6,q.name);
       assert.equal(new Set(options.map(c=>c.name)).size,6,q.name);
       assert.equal(new Set(options.map(c=>c.id)).size,6,q.name);
       assert.equal(options.filter(c=>c.id===q.id&&c.name===q.name).length,1,q.name);
+      positions.add(options.findIndex(c=>c.id===q.id));
     }
+    assert.equal(positions.size,6,'Correct answer can occur in A–F: '+q.name);
   }
   console.log(m.id+': '+all.length+' questions, question types, geometry when needed and six unique choices verified.');
 }
@@ -61,9 +68,28 @@ const root={set innerHTML(value){html=value;buttons.clear();},get innerHTML(){re
 }};
 globalThis.document={getElementById(id){if(id==='app')return root;if(!html.includes('id="'+id+'"'))return null;if(!buttons.has(id))buttons.set(id,{});return buttons.get(id);}};
 globalThis.confirm=()=>true;
-globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
+const memory=new Map();
+globalThis.localStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
+const P=window.SchoolQuizProfiles;
+memory.set(P.LEGACY,JSON.stringify({europe:{attempts:{1:{right:2,wrong:1}},missed:[1],best:40,rounds:1}}));
+const migrated=P.load(localStorage);
+assert.equal(P.progress(migrated,'europe').attempts[1].right,2);
+P.rename(migrated,'Pierwszy');
+P.add(migrated,'Drugi');
+assert.equal(P.totals(P.progress(migrated,'europe')).answered,0);
+P.recordRound(P.progress(migrated,'europe'),{date:'2026-01-01T00:00:00Z',mode:'quick',correct:8,total:15,percent:53,streak:3});
+assert.equal(P.progress(migrated,'europe').rounds,1);
+assert.ok(P.save(localStorage,migrated));
+const reloaded=P.load(localStorage);
+assert.equal(P.active(reloaded).name,'Drugi');
+assert.equal(P.progress(reloaded,'europe').history[0].correct,8);
+assert.ok(P.select(reloaded,'p1'));
+assert.equal(P.progress(reloaded,'europe').best,40);
+assert.throws(()=>P.add(reloaded,'drugi'));
+memory.clear();
 await import('../docs/app.js');
-for (const [module,count] of [[theory,50],[allMixed,147]]) {
+for (const module of window.QUIZ_MODULES) {
+  const count=questions(module).length;
   buttons.get(module.id+':all').onclick();
   let texts=0,maps=0;
   for(let i=0;i<count;i++){
@@ -76,7 +102,23 @@ for (const [module,count] of [[theory,50],[allMixed,147]]) {
     buttons.get('next').onclick();
   }
   assert.ok(html.includes('Runda zakończona'));
-  assert.equal(texts,50);assert.equal(maps,module===theory?0:97);
+  assert.equal(texts,questions(module).filter(q=>!hasMap(module,q)).length);
+  assert.equal(maps,questions(module).filter(q=>hasMap(module,q)).length);
   buttons.get('home').onclick();
 }
-console.log('Real UI smoke test: all 50 theory and 147 mixed questions, answers and completion.');
+const first=P.load(localStorage);
+assert.equal(P.progress(first,'all-mixed').rounds,1);
+assert.equal(P.progress(first,'all-mixed').history[0].total,147);
+buttons.get('manage-profiles').onclick();
+document.getElementById('profile-name').value='Testowy gracz';
+buttons.get('profile-add').onclick();
+buttons.get('home').onclick();
+assert.ok(html.includes('Testowy gracz'));
+assert.equal(P.totals(P.progress(P.load(localStorage),'all-mixed')).answered,0);
+buttons.get('profile-select').onchange({target:{value:'p1'}});
+assert.equal(P.progress(P.load(localStorage),'all-mixed').rounds,1);
+buttons.get('profile-stats').onclick();
+assert.ok(html.includes('Wyniki według rozdziałów'));
+assert.ok(html.includes('Ostatnie rundy'));
+Math.random=originalRandom;
+console.log('Passed: profiles, migration, separate progress, all rounds, A–F randomization and statistics UI.');

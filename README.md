@@ -1,6 +1,6 @@
-# SchoolQuiz 1.2.0
+# SchoolQuiz 1.3.0
 
-Polska gra edukacyjna na Androida i do przeglądarki. Bez reklam i konta; nauka offline.
+Polska gra edukacyjna na Androida i do przeglądarki. Bez reklam i konta internetowego; nauka offline. Lokalne profile graczy z niezależnym zapisem wyników, rekordów, powtórek i historii (do 100 ostatnich rund na rozdział). Dotychczasowy zapis jest przypisywany profilowi „Gracz 1”, który można nazwać. Usunięcie aplikacji może usunąć dane.
 
 ## Rozdziały
 - Państwa Europy: 47 pytań, bez Cypru.
@@ -19,7 +19,7 @@ Gotowy APK: [latest-build](https://github.com/xNadZzzZx/SchoolQuiz/releases/tag/
 Włącz Settings → Pages → Deploy from a branch → main /docs. Można również otworzyć docs/index.html z pobranego repozytorium (wszystkie pliki muszą pozostać razem).
 
 ## Rozbudowa
-Silnik: docs/quiz-core.js i docs/app.js; moduły: docs/modules/europe.js, docs/modules/poland.js, docs/modules/theory.js oraz docs/modules/mixed.js. Nowy moduł rejestruje się w window.QUIZ_MODULES. Pola pytania: id, name, x, y, mapId, prompt, wrongOptions (co najmniej pięć), opcjonalnie context, explanation, point, category. Pytania tekstowe mają kind: 'text', bez geometrii, a opcjonalnie sourcePage; moduł mieszany wskazuje sourceId. Android pakuje ten sam katalog docs jako lokalne zasoby WebView.
+Silnik: docs/quiz-core.js i docs/app.js; profile: docs/profiles.js; moduły: docs/modules/europe.js, docs/modules/poland.js, docs/modules/theory.js oraz docs/modules/mixed.js. Nowy moduł rejestruje się w window.QUIZ_MODULES. Pola pytania: id, name, x, y, mapId, prompt, wrongOptions (co najmniej pięć), opcjonalnie context, explanation, point, category. Pytania tekstowe mają kind: 'text', bez geometrii, a opcjonalnie sourcePage; moduł mieszany wskazuje sourceId. Android pakuje ten sam katalog docs jako lokalne zasoby WebView.
 
 ## Dane
 Europa: Natural Earth (public domain); granice uproszczone; zakres szkolny, w tym Kosowo i Kazachstan. Polska: uproszczona, ręcznie odwzorowana geometria mapy z przekazanej fotografii podręcznika (podział administracyjny 2025). Nie jest to mapa geodezyjna.
