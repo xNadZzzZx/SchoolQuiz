@@ -12,19 +12,35 @@ function frame(html,back=false){root.innerHTML='<header><div><span>✦ SchoolQui
 function stats(a,b,c){return '<div class="stats">'+[a,b,c].map(x=>'<div class="stat"><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small></div>').join('')+'</div>'}
 function home(){s=null;frame('<main><div class="hero"><span class="tag">Twoja strefa nauki</span><h1>Odkrywaj. Zgaduj. Zapamiętuj.</h1><p>Wybierz rozdział i sprawdź swoją wiedzę.</p></div>'+profilePanel()+'<div class="modules">'+modules.map(m=>{const p=progress(m),known=questions(m).filter(q=>p.attempts[q.id]?.right>0).length;return '<section class="card module"><span class="tag">'+esc(m.subject)+'</span><h2>'+esc(m.title)+'</h2><p>'+esc(m.description)+' • 6 odpowiedzi</p>'+stats([known+'/'+questions(m).length,'Zaliczone'],[p.best+'%','Rekord'],[p.missed.length,'Do powtórki'])+'<button class="mode" data-m="'+m.id+'" data-mode="all"><strong>Pełny test</strong><span>Wszystkie pytania w losowej kolejności</span></button><button class="mode" data-m="'+m.id+'" data-mode="quick"><strong>Szybka gra</strong><span>15 losowych pytań</span></button><button class="mode" data-m="'+m.id+'" data-mode="missed" '+(p.missed.length?'':'disabled')+'><strong>Powtórka błędów</strong><span>'+p.missed.length+' pytań do utrwalenia</span></button></section>'}).join('')+'</div><p class="note">Postępy przechowywane lokalnie na urządzeniu.</p></main>');bindProfilePanel();root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>start(modules.find(m=>m.id===b.dataset.m),b.dataset.mode))}
 function profilePanel(){
-  return '<section class="card player-card"><div class="player-select"><label for="profile-select"><strong>Aktualny gracz</strong></label><select id="profile-select" aria-label="Wybierz gracza">'+data.players.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===player().id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></div><div class="profile-actions"><button id="manage-profiles" class="secondary">Gracze</button><button id="profile-stats" class="secondary">Statystyki</button></div>'+(storageOK?'':'<p class="storage-warning">Nie udało się zapisać danych na urządzeniu.</p>')+'</section>';
+  return '<section class="card player-card"><div class="player-select"><label for="profile-select"><strong>Aktualny gracz</strong></label><select id="profile-select" aria-label="Wybierz gracza">'+data.players.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===player().id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></div><div class="profile-actions"><button id="rename-player" class="secondary rename-player">✎ Zmień imię</button><button id="manage-profiles" class="secondary">+ Dodaj gracza</button><button id="profile-stats" class="secondary">Statystyki</button></div>'+(storageOK?'':'<p class="storage-warning">Nie udało się zapisać danych na urządzeniu.</p>')+'</section>';
 }
 function bindProfilePanel(){
   el('profile-select').onchange=e=>{if(profiles.select(data,e.target.value)){store();home();}};
+  el('rename-player').onclick=renamePlayer;
   el('manage-profiles').onclick=manageProfiles;
   el('profile-stats').onclick=profileStats;
 }
+function renamePlayer(){
+  s=null;
+  const current=player();
+  frame('<main><section class="card profile-page"><span class="tag">Edycja profilu</span><h1>Zmień imię gracza</h1><p>Aktualny gracz: <strong>'+esc(current.name)+'</strong>. Wszystkie dotychczasowe wyniki zostaną zachowane.</p><form id="rename-form" class="profile-edit"><label for="rename-name">Nowe imię lub pseudonim</label><input id="rename-name" type="text" maxlength="32" autocomplete="off" value="'+esc(current.name)+'" required><p id="rename-message" role="status"></p><button id="rename-save" type="submit" class="primary">Zapisz imię</button></form><button id="rename-cancel" class="secondary">Anuluj</button></section></main>',true);
+  el('rename-form').onsubmit=e=>{
+    e.preventDefault();
+    const before=current.name;
+    try{
+      profiles.rename(data,el('rename-name').value);
+      if(!store()){current.name=before;throw Error('Nie udało się zapisać imienia. Spróbuj ponownie.');}
+      home();
+    }catch(error){el('rename-message').textContent=error.message;}
+  };
+  el('rename-cancel').onclick=home;
+  const input=el('rename-name');if(input.focus)input.focus();if(input.select)input.select();
+}
 function manageProfiles(){
-  s=null;frame('<main><section class="card profile-page"><span class="tag">Profile lokalne</span><h1>Zarządzaj graczami</h1><p>Każdy gracz ma oddzielne wyniki i pytania do powtórki.</p>'+profilePanel()+'<div class="profile-edit"><label for="profile-name">Imię lub pseudonim</label><input id="profile-name" type="text" maxlength="32" autocomplete="off" placeholder="np. Gracz 2"><div class="profile-actions"><button id="profile-add" class="primary">Dodaj gracza</button><button id="profile-rename" class="secondary">Zmień nazwę aktualnego</button></div><p id="profile-message" role="status"></p></div><button id="home" class="secondary">Wróć do menu</button></section></main>',true);
+  s=null;frame('<main><section class="card profile-page"><span class="tag">Profile lokalne</span><h1>Dodaj nowego gracza</h1><p>Każdy gracz ma oddzielne wyniki i pytania do powtórki.</p>'+profilePanel()+'<div class="profile-edit"><label for="profile-name">Imię lub pseudonim nowego gracza</label><input id="profile-name" type="text" maxlength="32" autocomplete="off" placeholder="np. Gracz 2"><div class="profile-actions"><button id="profile-add" class="primary">Dodaj gracza</button></div><p id="profile-message" role="status"></p></div><button id="home" class="secondary">Wróć do menu</button></section></main>',true);
   bindProfilePanel();
   const change=fn=>{try{fn(data,el('profile-name').value);store();manageProfiles();}catch(e){el('profile-message').textContent=e.message;}};
   el('profile-add').onclick=()=>change(profiles.add);
-  el('profile-rename').onclick=()=>change(profiles.rename);
   el('home').onclick=home;
 }
 function profileStats(){

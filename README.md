@@ -1,6 +1,6 @@
-# SchoolQuiz 1.3.0
+# SchoolQuiz 1.3.1
 
-Polska gra edukacyjna na Androida i do przeglądarki. Bez reklam i konta internetowego; nauka offline. Lokalne profile graczy z niezależnym zapisem wyników, rekordów, powtórek i historii (do 100 ostatnich rund na rozdział). Dotychczasowy zapis jest przypisywany profilowi „Gracz 1”, który można nazwać. Usunięcie aplikacji może usunąć dane.
+Polska gra edukacyjna na Androida i do przeglądarki. Bez reklam i konta internetowego; nauka offline. Lokalne profile graczy z niezależnym zapisem wyników, rekordów, powtórek i historii (do 100 ostatnich rund na rozdział). Dotychczasowy zapis jest przypisywany profilowi „Gracz 1”, którego nazwę można zmienić bezpośrednio w menu głównym przyciskiem „Zmień imię”, a następnie „Zapisz imię”. Zmiana imienia nie resetuje statystyk. Usunięcie aplikacji może usunąć dane.
 
 ## Rozdziały
 - Państwa Europy: 47 pytań, bez Cypru.
