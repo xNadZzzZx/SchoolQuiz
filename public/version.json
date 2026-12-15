@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
-  "versionCode": 6,
-  "apk": "SchoolQuiz-v1.4.0.apk",
-  "sourceCommit": "ccf854a9b1a512a21882227a967e023d3c208b9e",
-  "publishedAt": "2026-12-15T21:13:50.135Z"
+  "version": "1.4.1",
+  "versionCode": 7,
+  "apk": "SchoolQuiz-v1.4.1.apk",
+  "sourceCommit": "9d99bd9b3a016aea31b09503dd0ca54b9277b866",
+  "publishedAt": "2026-12-15T21:21:02.563Z"
 }
