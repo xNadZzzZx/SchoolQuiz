@@ -1,0 +1,27 @@
+/* Reusable quiz logic for all SchoolQuiz chapters. */
+(() => {
+  'use strict';
+  function questions(module) { return module.questions || module.countries || []; }
+  function shuffle(items) {
+    const a = [...items];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function pickChoices(module, q) {
+    let wrong;
+    if (q.wrongOptions) {
+      const names = [...new Set(q.wrongOptions)].filter(n => n !== q.name);
+      wrong = shuffle(names).slice(0, 5).map((name, i) => ({id: 'distractor-' + i, name}));
+    } else {
+      const near = questions(module).filter(c => c.id !== q.id && c.name !== q.name)
+        .sort((a,b) => Math.hypot(a.x-q.x,a.y-q.y) - Math.hypot(b.x-q.x,b.y-q.y));
+      wrong = shuffle(near.slice(0, 9)).slice(0,5);
+    }
+    if (wrong.length !== 5) throw Error('A question needs five distinct distractors: ' + q.id);
+    return shuffle([{id:q.id,name:q.name}, ...wrong]);
+  }
+  window.QuizCore = { questions, shuffle, pickChoices };
+})();

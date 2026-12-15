@@ -1,14 +1,23 @@
-# SchoolQuiz
+# SchoolQuiz 1.1.0
 
-Polska gra edukacyjna na Androida i do przeglądarki. Moduł Geografia: 47 państw z poprzedniej mapy, bez Cypru. Sześć odpowiedzi, sąsiednie kraje jako dystraktory, tryb pełny i szybki, powtórka błędów, lokalny zapis postępów. Bez reklam i konta.
+Polska gra edukacyjna na Androida i do przeglądarki. Bez reklam i konta; nauka offline.
+
+## Rozdziały
+- Państwa Europy: 47 pytań, bez Cypru.
+- Województwa Polski: 16 województw na mapie.
+- Miasta wojewódzkie: 18 miast na mapie i 16 pytań o siedziby władz województw, w tym Bydgoszcz i Toruń oraz Gorzów Wielkopolski i Zielona Góra.
+- Polska – test mieszany: pełny zestaw 50 pytań z dwóch rozdziałów Polski.
+
+Każde pytanie ma sześć różnych odpowiedzi, w tym pięć dystraktorów z sąsiednich/pobliskich miejsc. W każdym rozdziale: pełny test, 15 pytań, powtórka błędów i osobny zapis postępów.
 
 ## Android
-GitHub Actions → Android APK → najnowsze udane uruchomienie → Artifacts → SchoolQuiz-debug. Rozpakuj ZIP i zainstaluj APK testowy. Podpis debug może zmieniać się między buildami; przed regularną dystrybucją należy skonfigurować stały klucz podpisu.
+Gotowy APK: [latest-build](https://github.com/xNadZzzZx/SchoolQuiz/releases/tag/latest-build) lub public/SchoolQuiz.apk. GitHub Actions publikuje plik po udanym teście i kompilacji. Podpis debug może się zmienić między buildami; przed regularną dystrybucją należy skonfigurować stały prywatny klucz podpisu.
 
 ## Web
 Włącz Settings → Pages → Deploy from a branch → main /docs. Można również otworzyć docs/index.html z pobranego repozytorium (wszystkie pliki muszą pozostać razem).
 
 ## Rozbudowa
-Silnik i interfejs: docs/app.js oraz docs/style.css. Dane quizu: docs/modules/europe.js. Dodaj kolejny moduł do window.QUIZ_MODULES i jego skrypt do index.html; dla innego typu pytań rozbuduj funkcję renderującą. Android pakuje ten sam katalog docs jako lokalne zasoby WebView.
+Silnik: docs/quiz-core.js i docs/app.js; moduły: docs/modules/europe.js i docs/modules/poland.js. Nowy moduł rejestruje się w window.QUIZ_MODULES. Pola pytania: id, name, x, y, mapId, prompt, wrongOptions (co najmniej pięć), opcjonalnie context, explanation, point, category. Android pakuje ten sam katalog docs jako lokalne zasoby WebView.
 
-Mapa: Natural Earth, public domain, uproszczone granice i punkty mikropaństw. Cypr jest tylko tłem geograficznym, nie jest pytaniem ani odpowiedzią. Zestaw zachowuje zakres szkolnej mapy, w tym Kosowo i Kazachstan.
+## Dane
+Europa: Natural Earth (public domain); granice uproszczone; zakres szkolny, w tym Kosowo i Kazachstan. Polska: uproszczona, ręcznie odwzorowana geometria mapy z przekazanej fotografii podręcznika (podział administracyjny 2025). Nie jest to mapa geodezyjna.
