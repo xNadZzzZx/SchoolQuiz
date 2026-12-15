@@ -1,11 +1,14 @@
-# SchoolQuiz 1.4.0
+# SchoolQuiz 1.4.1
 
 Polska gra edukacyjna na Androida i do przeglądarki. Bez reklam i konta internetowego; nauka offline. Lokalne profile graczy z niezależnym zapisem wyników, rekordów, powtórek i historii (do 100 ostatnich rund na rozdział). Dotychczasowy zapis jest przypisywany profilowi „Gracz 1”, którego nazwę można zmienić bezpośrednio w menu głównym przyciskiem „Zmień imię”, a następnie „Zapisz imię”. Zmiana imienia nie resetuje statystyk. Usunięcie aplikacji może usunąć dane.
 
 ## Przedmioty
-Menu Klasa 7 · Tyczyn: Geografia (147 pytań), Matematyka, Fizyka, Chemia, Biologia, Historia, Język polski, Język angielski i Pozostałe przedmioty. Poza geografią sekcje oczekują na materiały. Rejestr w `docs/subjects.js`; nowe moduły mają `subjectId` odpowiadający przedmiotowi.
+Menu Klasa 7 · Tyczyn: Geografia (147 pytań), Matematyka, Fizyka, Chemia, Biologia, Historia, Język polski, Język angielski i Pozostałe przedmioty. Poza geografią sekcje oczekują na materiały. Rejestr w `docs/subjects.js`; nowe moduły mają `subjectId` odpowiadający przedmiotowi i `topicId` odpowiadający tematowi. Dla kolejnych materiałów dodaj w rejestrze temat, tytuł książki, wydawcę i strony; opcjonalne `sourcePages` modułu i `sourcePage` pytania uszczegóławiają źródło.
 
-## Rozdziały geografii
+## Geografia – tematy podręcznika
+**Temat 1. Mapa polityczna Europy i podział administracyjny Polski** (rozdział 2: Ludność i urbanizacja w Polsce), Planeta Nowa 7, podręcznik do geografii dla klasy 7 szkoły podstawowej, Nowa Era, strony 88–90. Pod tym tematem znajdują się wszystkie dotychczasowe quizy (147 unikalnych pytań). Każdy zestaw pokazuje zakres stron, a po odpowiedzi wyświetla się odsyłacz do odpowiedniej strony lub zakresu. Identyfikatory quizów i zapisy graczy pozostają niezmienione.
+
+### Zestawy ćwiczeń – temat 1
 - Państwa Europy: 47 pytań, bez Cypru.
 - Województwa Polski: 16 województw na mapie.
 - Miasta wojewódzkie: 18 miast na mapie i 16 pytań o siedziby władz województw, w tym Bydgoszcz i Toruń oraz Gorzów Wielkopolski i Zielona Góra.

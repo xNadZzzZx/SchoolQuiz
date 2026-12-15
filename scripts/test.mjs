@@ -64,6 +64,7 @@ const buttons=new Map();
 let html='';
 const root={set innerHTML(value){html=value;buttons.clear();},get innerHTML(){return html;},querySelectorAll(selector){
   if(selector==='[data-subject]') return [...html.matchAll(/data-subject="([^"]+)"/g)].map(m=>{const b={dataset:{subject:m[1]}};buttons.set('subject:'+m[1],b);return b;});
+  if(selector==='[data-topic]') return [...html.matchAll(/data-topic="([^"]+)"/g)].map(m=>{const b={dataset:{topic:m[1]}};buttons.set('topic:'+m[1],b);return b;});
   if(selector==='[data-mode]') return [...html.matchAll(/data-m="([^"]+)" data-mode="([^"]+)"/g)].map(m=>{const b={dataset:{m:m[1],mode:m[2]}};buttons.set(m[1]+':'+m[2],b);return b;});
   if(selector==='[data-answer]') return [...html.matchAll(/data-answer="(\d+)"/g)].map(m=>{const b={dataset:{answer:m[1]}};buttons.set('answer:'+m[1],b);return b;});
   return [];
@@ -98,7 +99,26 @@ assert.ok(html.includes('W przygotowaniu'));
 assert.ok(!html.includes('data-mode='));
 buttons.get('all-subjects').onclick();
 buttons.get('subject:geography').onclick();
+const registry=window.SchoolQuizSubjects;
+const topicId='geography-europe-poland-administration';
+assert.equal(registry.topicsFor(window.QUIZ_MODULES,'geography').length,1);
+assert.ok(window.QUIZ_MODULES.every(m=>registry.topicOf(m)===topicId));
+assert.equal(registry.topicModules(window.QUIZ_MODULES,topicId).length,6);
+assert.equal(registry.primaryCount(registry.topicModules(window.QUIZ_MODULES,topicId)),147);
+assert.equal(registry.sourceOf(europe).pages,'89');
+assert.equal(registry.sourceOf(regions).pages,'90');
+assert.equal(registry.sourceOf(theory,{sourcePage:88}).pages,88);
+assert.equal(registry.sourceOf(theory).book,'Planeta Nowa 7');
+assert.equal(registry.topicsFor([{id:'future-math',subjectId:'math'}],'math')[0].id,'math-unassigned');
+assert.ok(html.includes('Mapa polityczna Europy i podział administracyjny Polski'));
+assert.ok(html.includes('Planeta Nowa 7')&&html.includes('88–90')&&html.includes('Nowa Era'));
+assert.ok(!html.includes('data-mode='));
+buttons.get('topic:'+topicId).onclick();
 assert.ok(html.includes('Państwa Europy')&&html.includes('Wielki test mieszany'));
+assert.ok(html.includes('Podręcznik, str. 89 · Planeta Nowa 7'));
+buttons.get('all-topics').onclick();
+assert.ok(buttons.get('topic:'+topicId));
+buttons.get('topic:'+topicId).onclick();
 for (const module of window.QUIZ_MODULES) {
   const count=questions(module).length;
   buttons.get(module.id+':all').onclick();
@@ -136,6 +156,7 @@ for (const module of window.QUIZ_MODULES) {
   buttons.get('tab-summary').onclick();
   assert.equal(P.progress(P.load(localStorage),module.id).rounds,1);
   buttons.get('home').onclick();
+  assert.ok(html.includes('Mapa polityczna Europy i podział administracyjny Polski')&&html.includes('data-mode='));
 }
 buttons.get('all-subjects').onclick();
 const first=P.load(localStorage);
@@ -175,4 +196,4 @@ assert.ok(html.includes('Historia gracza')&&html.includes('Twoja odpowiedź'));
 buttons.get('history-back').onclick();
 assert.ok(html.includes('Ostatnie rundy'));
 Math.random=originalRandom;
-console.log('Passed: subject navigation, shuffled answers, exact wrong/correct choices, review tabs and history, profiles, preservation of statistics and all rounds.');
+console.log('Passed: textbook topic hierarchy, references and navigation; all previous rounds, profiles, reviews and statistics preserved.');

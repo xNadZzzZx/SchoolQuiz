@@ -15,5 +15,27 @@
   const subjectOf=m=>m.subjectId||(existing.includes(m.id)?'geography':'other');
   const chapters=(modules,id)=>modules.filter(m=>subjectOf(m)===id);
   const primaryCount=modules=>modules.filter(m=>!['poland-mixed','all-mixed'].includes(m.id)&&!m.isAggregate).reduce((sum,m)=>sum+(m.questions||m.countries||[]).length,0);
-  window.SchoolQuizSubjects={subjects,subjectOf,chapters,primaryCount};
+  // Bibliography and lesson metadata are deliberately separate from quiz IDs,
+  // so moving quizzes between subjects/topics preserves existing player statistics.
+  const topics=[
+    {id:'geography-europe-poland-administration',subjectId:'geography',number:1,title:'Mapa polityczna Europy i podział administracyjny Polski',unit:'Rozdział 2. Ludność i urbanizacja w Polsce',book:'Planeta Nowa 7',bookDescription:'Podręcznik do geografii dla klasy 7 szkoły podstawowej',publisher:'Nowa Era',pages:'88–90'}
+  ];
+  const legacyTopic=topics[0].id;
+  const legacyPages={'europe':'89','poland-regions':'90','poland-cities':'90','poland-mixed':'90','geography-theory':'88–90','all-mixed':'88–90'};
+  function topicOf(m){
+    const id=m.topicId||(existing.includes(m.id)?legacyTopic:null);
+    return topics.find(t=>t.id===id&&t.subjectId===subjectOf(m))?.id||subjectOf(m)+'-unassigned';
+  }
+  function topicsFor(modules,subjectId){
+    const list=chapters(modules,subjectId);
+    const registered=topics.filter(t=>t.subjectId===subjectId&&list.some(m=>topicOf(m)===t.id));
+    if(list.some(m=>topicOf(m)===subjectId+'-unassigned'))registered.push({id:subjectId+'-unassigned',subjectId,title:'Pozostałe tematy'});
+    return registered;
+  }
+  const topicModules=(modules,id)=>modules.filter(m=>topicOf(m)===id);
+  function sourceOf(m,q){
+    const t=topics.find(x=>x.id===topicOf(m));
+    return {book:m.book||t?.book||'',pages:q?.sourcePage||m.sourcePages||legacyPages[m.id]||t?.pages||''};
+  }
+  window.SchoolQuizSubjects={subjects,subjectOf,chapters,primaryCount,topics,topicOf,topicsFor,topicModules,sourceOf};
 })();
