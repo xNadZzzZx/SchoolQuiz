@@ -13,6 +13,8 @@ Menu Klasa 7 · Tyczyn: Geografia (147 pytań), Matematyka, Fizyka, Chemia, Biol
 - Teoria – Europa i Polska: 50 pytań na podstawie stron 88–90; wyjaśnienia i numer strony po odpowiedzi. Dane administracyjne dotyczą 2025 r.
 - Wielki test mieszany: 147 niepowtarzających się pozycji z czterech głównych rozdziałów (47 Europa + 16 województwa + 34 miasta + 50 teoria).
 
+Po rundzie zakładka „Błędne odpowiedzi” pokazuje pytanie, wybraną i poprawną odpowiedź wraz z literami, mapę (dla zadań mapowych) i wyjaśnienia. Szczegóły ostatnich 10 rund na rozdział są dostępne również w historii gracza; starsze rundy zachowują podsumowanie (do 100).
+
 Każde pytanie ma sześć różnych odpowiedzi, w tym pięć wiarygodnych dystraktorów, w mapach głównie z sąsiednich/pobliskich miejsc. W każdym rozdziale: pełny test, 15 pytań, powtórka błędów i osobny zapis postępów.
 
 ## Android

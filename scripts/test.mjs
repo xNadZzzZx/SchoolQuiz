@@ -102,19 +102,39 @@ assert.ok(html.includes('Państwa Europy')&&html.includes('Wielki test mieszany'
 for (const module of window.QUIZ_MODULES) {
   const count=questions(module).length;
   buttons.get(module.id+':all').onclick();
-  let texts=0,maps=0;
+  let texts=0,maps=0,firstWrong=null;
   for(let i=0;i<count;i++){
     assert.ok(html.includes('Pytanie '+(i+1)+' z '+count));
     const isMap=html.includes('id="map"');if(isMap){maps++;assert.ok(html.includes('<svg '));}else{texts++;assert.ok(html.includes('text-play'));}
     assert.equal([...buttons.keys()].filter(k=>k.startsWith('answer:')).length,6);
+    const options=[...html.matchAll(/data-answer="(\d+)" class="choice"[^>]*><span class="letter">([A-F])<\/span><span>(.*?)<\/span><\/button>/g)];
+    assert.equal(options.length,6);
     buttons.get('answer:0').onclick();
     assert.ok(html.includes('class="choice correct"'));
+    const wrong=html.match(/data-answer="(\d+)" class="choice wrong"[^>]*><span class="letter">([A-F])<\/span><span>(.*?)<\/span>/);
+    const right=html.match(/data-answer="(\d+)" class="choice correct"[^>]*><span class="letter">([A-F])<\/span><span>(.*?)<\/span>/);
+    if(wrong&&!firstWrong)firstWrong={number:i+1,chosenLetter:wrong[2],chosen:wrong[3],correctLetter:right[2],correct:right[3],isMap};
     if(!isMap)assert.ok(html.includes('Podręcznik, str.'));
     buttons.get('next').onclick();
   }
   assert.ok(html.includes('Runda zakończona'));
   assert.equal(texts,questions(module).filter(q=>!hasMap(module,q)).length);
   assert.equal(maps,questions(module).filter(q=>hasMap(module,q)).length);
+  assert.ok(firstWrong);
+  const stored=P.progress(P.load(localStorage),module.id).history[0];
+  const errors=stored.mistakes;
+  assert.equal(errors.length,count-stored.correct);
+  assert.equal(errors[0].number,firstWrong.number);
+  assert.equal(errors[0].chosenLetter,firstWrong.chosenLetter);
+  assert.equal(errors[0].correctLetter,firstWrong.correctLetter);
+  assert.ok(errors.every(x=>x.chosen!==x.correct));
+  buttons.get('tab-errors').onclick();
+  assert.ok(html.includes('Twoja odpowiedź')&&html.includes('Poprawna odpowiedź'));
+  assert.ok(html.includes(firstWrong.chosenLetter+'. '+firstWrong.chosen));
+  assert.ok(html.includes(firstWrong.correctLetter+'. '+firstWrong.correct));
+  if(firstWrong.isMap)assert.ok(html.includes('review-map'));
+  buttons.get('tab-summary').onclick();
+  assert.equal(P.progress(P.load(localStorage),module.id).rounds,1);
   buttons.get('home').onclick();
 }
 buttons.get('all-subjects').onclick();
@@ -149,5 +169,10 @@ assert.equal(P.progress(P.load(localStorage),'all-mixed').rounds,1);
 buttons.get('profile-stats').onclick();
 assert.ok(html.includes('Wyniki według rozdziałów'));
 assert.ok(html.includes('Ostatnie rundy'));
+assert.ok(buttons.get('history-review-0')||document.getElementById('history-review-0'));
+document.getElementById('history-review-0').onclick();
+assert.ok(html.includes('Historia gracza')&&html.includes('Twoja odpowiedź'));
+buttons.get('history-back').onclick();
+assert.ok(html.includes('Ostatnie rundy'));
 Math.random=originalRandom;
-console.log('Passed: direct rename, validation, cancel, preservation of statistics, profiles, migration, all rounds and randomization.');
+console.log('Passed: subject navigation, shuffled answers, exact wrong/correct choices, review tabs and history, profiles, preservation of statistics and all rounds.');

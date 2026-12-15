@@ -47,6 +47,8 @@
   function recordRound(p,round){
     p.best=Math.max(p.best,round.percent);p.rounds++;p.bestStreak=Math.max(p.bestStreak,round.streak);
     p.history.unshift(round);p.history=p.history.slice(0,100);
+    // Keep details for ten recent rounds per chapter, summaries for one hundred.
+    p.history.slice(10).forEach(r=>{delete r.mistakes;});
   }
   window.SchoolQuizProfiles={KEY,LEGACY,load,save,active,add,rename,select,progress,totals,recordRound};
 })();
