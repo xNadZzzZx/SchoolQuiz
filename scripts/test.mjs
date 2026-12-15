@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+globalThis.window={};
+await import('../docs/modules/europe.js');
+const m=window.QUIZ_MODULES[0];
+assert.equal(m.countries.length,47);
+assert.equal(new Set(m.countries.map(c=>c.id)).size,47);
+assert.equal(new Set(m.countries.map(c=>c.name)).size,47);
+assert.ok(!m.countries.some(c=>c.name==='Cypr'));
+for(const c of m.countries) assert.ok(c.point||m.paths.some(p=>p.id===c.id),c.name);
+console.log('47 unique countries; all questions have geometry; Cyprus excluded.');
