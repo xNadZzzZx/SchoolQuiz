@@ -4,10 +4,13 @@ await import('../docs/modules/europe.js');
 await import('../docs/modules/poland.js');
 await import('../docs/modules/theory.js');
 await import('../docs/modules/mixed.js');
+await import('../docs/modules/math3.js');
+await import('../docs/math-pictures.js');
 await import('../docs/quiz-core.js');
 await import('../docs/profiles.js');
 await import('../docs/subjects.js');
 const {questions,pickChoices,sourceModule,hasMap}=window.QuizCore;
+const grade7=window.SchoolQuizSubjects.forGrade(window.QUIZ_MODULES,7);
 const [europe,regions,cities,mixed,theory,allMixed]=window.QUIZ_MODULES;
 assert.equal(europe.id,'europe');
 assert.equal(questions(europe).length,47);
@@ -93,7 +96,7 @@ memory.clear();
 await import('../docs/app.js');
 assert.ok(html.includes('Wybierz przedmiot'));
 assert.ok(html.includes('Matematyka')&&html.includes('Fizyka')&&html.includes('Chemia'));
-assert.equal(window.SchoolQuizSubjects.primaryCount(window.QUIZ_MODULES),147);
+assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),147);
 buttons.get('subject:math').onclick();
 assert.ok(html.includes('W przygotowaniu'));
 assert.ok(!html.includes('data-mode='));
@@ -102,7 +105,7 @@ buttons.get('subject:geography').onclick();
 const registry=window.SchoolQuizSubjects;
 const topicId='geography-europe-poland-administration';
 assert.equal(registry.topicsFor(window.QUIZ_MODULES,'geography').length,1);
-assert.ok(window.QUIZ_MODULES.every(m=>registry.topicOf(m)===topicId));
+assert.ok(grade7.every(m=>registry.topicOf(m)===topicId));
 assert.equal(registry.topicModules(window.QUIZ_MODULES,topicId).length,6);
 assert.equal(registry.primaryCount(registry.topicModules(window.QUIZ_MODULES,topicId)),147);
 assert.equal(registry.sourceOf(europe).pages,'89');
@@ -119,7 +122,7 @@ assert.ok(html.includes('Podręcznik, str. 89 · Planeta Nowa 7'));
 buttons.get('all-topics').onclick();
 assert.ok(buttons.get('topic:'+topicId));
 buttons.get('topic:'+topicId).onclick();
-for (const module of window.QUIZ_MODULES) {
+for (const module of grade7) {
   const count=questions(module).length;
   buttons.get(module.id+':all').onclick();
   let texts=0,maps=0,firstWrong=null;
@@ -169,20 +172,19 @@ document.getElementById('rename-name').value='  ';
 buttons.get('rename-form').onsubmit({preventDefault(){}});
 assert.equal(P.active(P.load(localStorage)).name,'Gracz 1');
 assert.ok(document.getElementById('rename-message').textContent);
-document.getElementById('rename-name').value='Czarek test';
+document.getElementById('rename-name').value='Profil testowy';
 buttons.get('rename-form').onsubmit({preventDefault(){}});
-assert.equal(P.active(P.load(localStorage)).name,'Czarek test');
+assert.equal(P.active(P.load(localStorage)).name,'Profil testowy');
 assert.equal(P.active(P.load(localStorage)).id,'p1');
 assert.deepEqual(P.progress(P.load(localStorage),'all-mixed'),P.progress(first,'all-mixed'));
-assert.ok(html.includes('Czarek test'));
+assert.ok(html.includes('Profil testowy'));
 buttons.get('rename-player').onclick();
 document.getElementById('rename-name').value='Nie zapisuj';
 buttons.get('rename-cancel').onclick();
-assert.equal(P.active(P.load(localStorage)).name,'Czarek test');
+assert.equal(P.active(P.load(localStorage)).name,'Profil testowy');
 buttons.get('manage-profiles').onclick();
 document.getElementById('profile-name').value='Testowy gracz';
 buttons.get('profile-add').onclick();
-buttons.get('home').onclick();
 assert.ok(html.includes('Testowy gracz'));
 assert.equal(P.totals(P.progress(P.load(localStorage),'all-mixed')).answered,0);
 buttons.get('profile-select').onchange({target:{value:'p1'}});
@@ -195,5 +197,135 @@ document.getElementById('history-review-0').onclick();
 assert.ok(html.includes('Historia gracza')&&html.includes('Twoja odpowiedź'));
 buttons.get('history-back').onclick();
 assert.ok(html.includes('Ostatnie rundy'));
-Math.random=originalRandom;
+
 console.log('Passed: textbook topic hierarchy, references and navigation; all previous rounds, profiles, reviews and statistics preserved.');
+
+// Preserve complete v2 profiles when grading is introduced.
+const oldPlayers=[{id:'p1',name:'A',progress:{europe:{best:76,missed:[5]}}},
+  {id:'p8',name:'B',progress:{'poland-regions':{history:[{correct:12}]}}}];
+const migratedV2=P.load({getItem:key=>key===P.KEY?JSON.stringify({activeId:'p8',players:oldPlayers}):null});
+assert.equal(P.active(migratedV2).id,'p8');
+assert.deepEqual(migratedV2.players.filter(p=>p.grade===7),oldPlayers.map(p=>({...p,grade:7})));
+assert.deepEqual(P.forGrade(migratedV2,3).progress,{});
+assert.equal(P.forGrade(migratedV2,7).id,'p8');
+assert.equal(P.add(migratedV2,'C',3).grade,3);
+P.select(migratedV2,'p1');
+assert.equal(P.forGrade(migratedV2,3).name,'C');
+assert.throws(()=>P.add(migratedV2,'D',4));
+assert.equal(P.save(undefined,P.load(undefined)),false);
+
+const math=registry.forGrade(window.QUIZ_MODULES,3);
+const units=math.filter(m=>!m.isAggregate),review=math.find(m=>m.id==='math3-mix');
+const bank=units.flatMap(m=>m.questions);
+assert.equal(units.length,12);
+assert.equal(grade7.length,6);
+assert.equal(registry.primaryCount(math),240);
+assert.equal(registry.primaryCount(window.QUIZ_MODULES),387);
+assert.deepEqual(registry.chapters(math,'math'),math);
+assert.equal(registry.topicsFor(grade7,'math').length,0);
+assert.equal(new Set(bank.map(q=>JSON.stringify([q.prompt,q.draw]))).size,240);
+assert.deepEqual(new Set(bank.map(q=>q.id)),new Set(review.questions.map(q=>q.id)));
+assert.deepEqual([...new Set(bank.map(q=>q.sourcePage))].sort((a,b)=>a-b),Array.from({length:41},(_,i)=>53+i));
+assert.equal(bank.filter(q=>q.draw).length,63);
+for (const m of units) {
+  assert.equal(questions(m).length,20);
+  assert.equal(window.QuizCore.round(m,'quick').length,5);
+  for (const q of m.questions) {
+    assert.equal(registry.sourceOf(m,q).pages,q.sourcePage);
+    assert.ok(!hasMap(m,q)&&q.prompt&&q.explanation);
+    if(!q.draw)continue;
+    const svg=window.MathPicture(q.draw);
+    assert.ok(svg.includes('<svg ')&&svg.includes('aria-label=')&&svg.includes('</svg>'));
+    assert.doesNotMatch(svg,/undefined|NaN|Infinity|<script/);
+    const [kind,a,b,c]=q.draw;
+    if(kind==='cash'||kind==='places')assert.equal(parseInt(q.name),a*100+b*10+c);
+    if(kind==='axis')assert.equal(parseInt(q.name),a+b*c);
+    if(kind==='flags')assert.equal(parseInt(q.name),10*(a-1));
+    if(kind==='ruler')assert.equal(parseInt(q.name),b-a);
+    if(kind==='clock')assert.equal(q.name,String(a).padStart(2,'0')+':'+String(b).padStart(2,'0'));
+    if(kind==='thermo')assert.equal(parseInt(q.name.replace('−','-')),b==null?a:Math.abs(a-b));
+    if(kind==='grid')assert.equal(parseInt(q.name),(2*a+2*b)*5/10);
+    if(kind==='balance')assert.equal(parseInt(q.name),a?100-5:50+20+10+5);
+  }
+}
+assert.deepEqual(questions(units.find(m=>m.id==='math3-arithmetic')).map(q=>Number(q.name)),
+  [7+3*9,75-8*4,5*6+7*3,20+56/8,90-21/7,45/9-24/8,600+300,200+800,700-500,
+    2*500,800/4,100/5,1000/5,720/8,280/7,45*10,8*100,30*5-5*30,3*300,400/2]);
+for (const [mode,n] of [['quick',1],['all',2]]) {
+  for(let i=0;i<30;i++){
+    const deck=window.QuizCore.round(review,mode);
+    assert.equal(deck.length,12*n);
+    assert.equal(new Set(deck.map(q=>q.id)).size,deck.length);
+    for(const unit of units)assert.equal(deck.filter(q=>sourceModule(review,q)===unit).length,n);
+  }
+}
+assert.equal(window.QuizCore.round(europe,'quick').length,15);
+
+// Exercise the actual grade switch, topics, diagrams, persisted reviews and retries.
+const click=key=>{assert.ok(buttons.get(key)?.onclick,key);buttons.get(key).onclick();};
+click('home');
+const grade7Before=P.active(P.load(localStorage));
+click('grade-3');
+const grade3Id=P.active(P.load(localStorage)).id;
+assert.equal(root.className,'grade-3');
+assert.ok(html.includes('12 tematów · 240 pytań')&&!html.includes('Geografia'));
+assert.ok(!html.includes('value="p1"'));
+click('subject:math');
+assert.equal([...buttons.keys()].filter(k=>k.startsWith('topic:')).length,13);
+let drawings=0;
+for(const m of math){
+  click('topic:'+m.topicId);
+  click(m.id+':quick');
+  assert.ok(html.includes('Pytanie 1 z '+(m.isAggregate?12:5)));
+  click('back');
+  click(m.id+':all');
+  const count=m.isAggregate?24:20;
+  for(let k=1;k<=count;k++){
+    assert.ok(html.includes('Pytanie '+k+' z '+count));
+    assert.ok(!html.includes('source-note')&&!html.includes('id="map"'));
+    if(!m.isAggregate&&html.includes('class="diagram"'))drawings++;
+    click('answer:0');
+    assert.match(html,/Zeszyt ćwiczeń, str\. \d+ · Matematyka · klasa 3/);
+    assert.ok(html.includes('class="explanation"')&&html.includes('class="choice correct"'));
+    click('next');
+  }
+  assert.ok(html.includes('Runda zakończona'));
+  const r=P.progress(P.load(localStorage),m.id);
+  const errors=r.history[0].mistakes;
+  assert.equal(errors.length,count-r.history[0].correct);
+  assert.ok(errors.length>0&&errors.every(x=>x.chosenLetter==='A'&&x.correctLetter!=='A'&&x.correct!==x.chosen));
+  assert.deepEqual(new Set(r.missed),new Set(errors.map(x=>x.qId)));
+  click('tab-errors');
+  assert.ok(html.includes('Twoja odpowiedź')&&html.includes('Poprawna odpowiedź'));
+  const expectedPictures=errors.filter(x=>questions(m).find(q=>q.id===x.qId).draw).length;
+  assert.equal((html.match(/class="diagram"/g)||[]).length,expectedPictures);
+  click('repeat');
+  assert.ok(html.includes('Pytanie 1 z '+errors.length));
+  click('back');
+  click(m.id+':missed');
+  assert.ok(html.includes('Pytanie 1 z '+errors.length));
+  click('back');
+  click('all-topics');
+}
+assert.equal(drawings,63);
+click('all-subjects');
+click('profile-stats');
+assert.ok(!html.includes('Państwa Europy')&&html.includes('Zegary i upływ czasu'));
+click('history-review-0');
+assert.ok(html.includes('Zeszyt ćwiczeń, str.')&&html.includes('Twoja odpowiedź'));
+click('history-back');
+click('home');
+const mathBefore=P.active(P.load(localStorage));
+assert.equal(mathBefore.grade,3);
+assert.equal(mathBefore.id,grade3Id);
+assert.ok(!('europe' in mathBefore.progress));
+click('grade-7');
+assert.equal(root.className,'grade-7');
+assert.deepEqual(P.active(P.load(localStorage)),grade7Before);
+click('profile-stats');
+assert.ok(html.includes('Państwa Europy')&&!html.includes('Zegary i upływ czasu'));
+click('home');
+click('grade-3');
+assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
+Math.random=originalRandom;
+console.log('Passed: 240 maths questions, 63 diagrams, pages 53–93, balanced reviews, grade selection, history isolation and legacy migration.');

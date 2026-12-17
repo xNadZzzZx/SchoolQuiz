@@ -1,0 +1,132 @@
+/* Grade navigation and the touch layout for the younger class. */
+:root {background:#f1f5fa;color:#172f46}
+#app {--accent:#155da2;--tint:#e5f1ff;--edge:#b4d2ec;min-height:100vh}
+#app.grade-3 {--accent:#05684f;--tint:#e0f6ec;--edge:#9ad5be;background:#f1f8f5}
+header {padding:11px max(16px,calc((100vw - 1060px) / 2));gap:10px}
+.grade-3 header {background:#103f3b}
+.math-badge,.grade-number,.topic-symbol,.grade-check {
+  display:inline-grid;place-items:center;flex:none;font-weight:850;font-variant-numeric:tabular-nums
+}
+.math-badge {height:39px;width:39px;border:2px solid #fff4bf;background:#ffcd62;color:#144a3d;border-radius:12px;font-size:23px}
+main {max-width:1092px}
+button,input,select {font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible {outline:3px solid #dc8700;outline-offset:3px}
+button {transition:background .12s,border-color .12s}
+button:enabled:active {transform:translateY(1px)}
+.home {padding-top:clamp(12px,2.4vw,25px)}
+.grade-picker {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grade-card {display:flex;align-items:center;position:relative;gap:14px;padding:18px;border:2px solid #d6e0e7;border-radius:20px;text-align:left;background:white;color:#1b3449;min-height:92px}
+.level-3 {--hue:#096a54;--pastel:#ddf6e8}
+.level-7 {--hue:#175a9f;--pastel:#e3effe}
+.grade-card:hover {border-color:var(--hue)}
+.grade-number {border-radius:15px;width:55px;height:55px;font-size:30px;background:var(--pastel);color:var(--hue)}
+.grade-copy {display:grid;gap:2px;min-width:0}
+.grade-copy strong {font-size:clamp(17px,2.7vw,23px);line-height:1.2}
+.grade-copy small {font-size:15px;overflow-wrap:anywhere}
+.grade-card[aria-pressed=true] {border-color:var(--hue);background:var(--hue);color:white;box-shadow:0 6px 12px #163c4e12}
+.grade-check {margin-left:auto;background:#ffffff30;width:28px;height:28px;border-radius:50%}
+.school-hero {justify-content:space-between;margin:24px 0 15px;gap:6px}
+.school-hero h1 {font-size:clamp(22px,3vw,30px)}
+.school-hero .secondary {width:auto;margin:0;padding:10px 14px;font-weight:720;color:var(--accent);border-color:var(--edge)}
+.subjects-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.subject-card.ready {border-color:var(--edge);background:white;box-shadow:inset 4px 0 var(--accent)}
+.subject-card.ready .subject-count {color:var(--accent);font-weight:780}
+.subject-card:hover,.mode:enabled:hover,.math-topic:hover {border-color:var(--accent)}
+.subject-copy>strong,.topic-name strong,.profile-page h1,.header-player {overflow-wrap:anywhere}
+.subject-english .subject-icon {font-size:19px}
+.subject-math .subject-icon {font-size:35px}
+.home .player-card {margin:24px 0 8px;align-items:flex-end;box-shadow:none}
+.home .profile-actions {grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 270px}
+.home .profile-actions .rename-player {grid-column:auto;background:var(--tint);border-color:var(--edge);color:var(--accent)}
+.home .note {font-size:12px;text-align:center;margin:15px 0}
+.profile-edit select {width:100%;margin-bottom:6px;padding:12px;border:1px solid #b8cbd6;background:white;border-radius:10px;color:#142d40}
+#profile-name {margin-bottom:14px}
+.storage-warning {margin:10px auto;padding:10px;background:#ffe8d9;text-align:center}
+.grade-3 .primary,.grade-3 .track div {background:var(--accent)}
+.grade-3 .stat,.grade-3 .result-tabs,.grade-3 .history-review {background:var(--tint)}
+.grade-3 :is(.tag,.chapter-source,.score,.subject-count,.history-review),.grade-3 .result-tabs button[aria-pressed=true] {color:var(--accent)}
+.grade-3 .subject-hero p {margin:2px 0}
+.math-topics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.math-topic {text-align:left;background:white;border:1px solid #ccded8;color:inherit;display:flex;align-items:center;gap:13px;border-radius:16px;padding:17px}
+.topic-name {display:grid;gap:4px;line-height:1.25}
+.topic-name strong {font-size:18px;line-height:1.22}
+.topic-name small {font-size:13px;color:#4a6863;font-weight:600}
+.topic-name .retry-count {color:#a44920}
+.topic-arrow {margin-left:auto;font-size:26px;color:#68968b}
+.topic-symbol {font-size:21px;letter-spacing:-.7px;color:var(--accent);background:var(--tint);width:50px;height:50px;border-radius:16px}
+.math-topic:nth-child(4n+3) .topic-symbol {color:#9e451e;background:#fff0d9}
+.math-topic:nth-child(4n) .topic-symbol {color:#59489f;background:#eeebff}
+.math-topic:nth-child(4n+5) .topic-symbol {color:#175a9f;background:#e3effe}
+.math-topic.mix {grid-column:1/-1;background:#104941;color:white;border:0}
+.mix .topic-symbol {background:#ffdf8b;color:#584017;font-size:25px}
+.mix small,.mix .topic-arrow {color:#d4f4e3}
+.math-start {max-width:690px}
+.math-start .card {padding:clamp(16px,4vw,28px);height:auto}
+.math-start h2 {margin-top:5px;font-size:clamp(24px,4vw,31px);line-height:1.18}
+.math-start .chapter-source {font-size:14px}
+.math-start .mode {color:var(--accent);padding:16px;margin:12px auto 0}
+.math-start .mode:first-of-type {background:var(--accent);color:white}
+.math-start .mode:first-of-type span {color:#e6fff6}
+.math-start .mode strong {font-size:19px}
+.math-start .mode span {font-size:15px}
+.diagram {display:grid;place-items:center;border-radius:15px;background:#f5f9fc;padding:5px 0;margin:6px 0 14px}
+.diagram svg {display:block;width:100%;max-width:390px;max-height:210px;height:auto;font-family:system-ui,sans-serif}
+.grade-3 .text-play .choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.grade-3 .text-play .answers h1 {font-size:clamp(21px,3.8vw,27px);line-height:1.29;margin:8px 0 14px}
+.grade-3 .text-play .choice {font-size:19px;min-height:65px;align-items:center;padding:11px;gap:9px;font-weight:730;font-variant-numeric:tabular-nums;line-height:1.23}
+.grade-3 .choice .letter {color:#245e55;background:#eaf5f0;padding:5px;font-size:14px;border-radius:8px;min-width:28px}
+.grade-3 .choice.correct .letter {background:#18723d;color:white}
+.grade-3 .choice.wrong .letter {background:#af3737;color:white}
+.grade-3 .feedback {min-height:0;padding:12px 0}
+.grade-3 .explanation {font-size:16px;line-height:1.45;color:#274859}
+.grade-3 .source-note {font-size:13px}
+.grade-3 .primary {min-height:54px;font-size:17px}
+.grade-3 .review-answer strong {font-size:19px}
+.grade-3 .diagram + .choices .choice {min-height:62px}
+@media (max-width:910px){
+  .math-topics,.subjects-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  header {padding:9px 13px;font-size:18px}
+  .header-player {font-size:11px}
+  .home {padding:12px}
+  .grade-picker {gap:8px}
+  .grade-card {padding:13px 10px;gap:8px;border-radius:15px;min-height:80px}
+  .grade-number {width:38px;height:43px;border-radius:11px;font-size:23px}
+  .grade-copy small {font-size:13px}
+  .grade-card[aria-pressed=true] {padding-right:23px}
+  .grade-check {position:absolute;top:7px;right:7px;width:17px;height:17px;font-size:11px}
+  .school-hero {margin:17px 0 12px}
+  .school-hero .secondary {font-size:14px;padding:11px}
+  .subject-card.ready {grid-column:1/-1;flex-direction:row;align-items:center;gap:13px;padding:15px;min-height:100px}
+  .subject-card.ready .subject-arrow {display:block}
+  .subject-card.ready strong {font-size:21px}
+  .subject-card.ready .subject-copy small {font-size:13px}
+  .subject-card:not(.ready) {min-height:132px}
+  .subject-card:not(.ready) .subject-copy small {display:none}
+  .home .player-card {margin-top:15px;gap:9px}
+  .home .profile-actions,.player-select {flex-basis:100%}
+  .math-topics {grid-template-columns:1fr;gap:9px}
+  .math-topic {padding:12px 14px;min-height:86px}
+  .topic-name {gap:3px}
+  .math-start .mode {padding:12px}
+  .grade-3 .text-play .choice {min-height:59px;font-size:17px;padding:9px;gap:7px}
+  .grade-3 .text-play .choices.longer {grid-template-columns:1fr}
+  .grade-3 .text-play .choices.longer .choice {min-height:53px}
+  .grade-3 .text-play .answers {padding:13px}
+  .grade-3 .choice .letter {font-size:13px;padding:4px;min-width:24px}
+  .diagram svg {max-height:180px}
+}
+@media(max-width:365px){
+  .grade-number {display:none}
+  .grade-card {padding:12px;min-height:70px}
+  .school-hero h1 {font-size:19px}
+  .grade-3 .text-play .choice {font-size:16px;padding:7px;gap:5px}
+  .topic-name strong {font-size:16px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .grade-3 .text-play .choices {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grade-3 .text-play .choices.longer {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grade-3 .text-play .choice {min-height:50px}
+  .diagram svg {max-height:158px}
+}

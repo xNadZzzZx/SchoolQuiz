@@ -27,5 +27,22 @@
     if (wrong.length !== 5) throw Error('A question needs five distinct distractors: ' + q.id);
     return shuffle([{id:q.id,name:q.name}, ...wrong]);
   }
-  window.QuizCore = { questions, shuffle, pickChoices, sourceModule, hasMap };
+  function round(module,mode,only){
+    const all=questions(module);
+    if(only){
+      const ids=new Set(only);
+      return shuffle(all.filter(q=>ids.has(q.id)));
+    }
+    if(module.id==='math3-mix'){
+      const groups=new Map();
+      for(const q of all){
+        if(!groups.has(q.sourceId))groups.set(q.sourceId,[]);
+        groups.get(q.sourceId).push(q);
+      }
+      return shuffle([...groups.values()].flatMap(group=>shuffle(group).slice(0,mode==='quick'?1:2)));
+    }
+    const deck=shuffle(all);
+    return mode==='quick'?deck.slice(0,module.grade===3?5:15):deck;
+  }
+  window.QuizCore = { questions, shuffle, pickChoices, sourceModule, hasMap, round };
 })();

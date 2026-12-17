@@ -1,33 +1,61 @@
-# SchoolQuiz 1.4.1
+# SchoolQuiz 1.5.0
 
-Polska gra edukacyjna na Androida i do przeglądarki. Bez reklam i konta internetowego; nauka offline. Lokalne profile graczy z niezależnym zapisem wyników, rekordów, powtórek i historii (do 100 ostatnich rund na rozdział). Dotychczasowy zapis jest przypisywany profilowi „Gracz 1”, którego nazwę można zmienić bezpośrednio w menu głównym przyciskiem „Zmień imię”, a następnie „Zapisz imię”. Zmiana imienia nie resetuje statystyk. Usunięcie aplikacji może usunąć dane.
+SchoolQuiz działa po polsku na Androidzie i w przeglądarce. Pytania, mapy i rysunki są dostępne offline. Gra nie wymaga konta.
 
-## Przedmioty
-Menu Klasa 7 · Tyczyn: Geografia (147 pytań), Matematyka, Fizyka, Chemia, Biologia, Historia, Język polski, Język angielski i Pozostałe przedmioty. Poza geografią sekcje oczekują na materiały. Rejestr w `docs/subjects.js`; nowe moduły mają `subjectId` odpowiadający przedmiotowi i `topicId` odpowiadający tematowi. Dla kolejnych materiałów dodaj w rejestrze temat, tytuł książki, wydawcę i strony; opcjonalne `sourcePages` modułu i `sourcePage` pytania uszczegóławiają źródło.
+## Wybór klasy i gracza
 
-## Geografia – tematy podręcznika
-**Temat 1. Mapa polityczna Europy i podział administracyjny Polski** (rozdział 2: Ludność i urbanizacja w Polsce), Planeta Nowa 7, podręcznik do geografii dla klasy 7 szkoły podstawowej, Nowa Era, strony 88–90. Pod tym tematem znajdują się wszystkie dotychczasowe quizy (147 unikalnych pytań). Każdy zestaw pokazuje zakres stron, a po odpowiedzi wyświetla się odsyłacz do odpowiedniej strony lub zakresu. Identyfikatory quizów i zapisy graczy pozostają niezmienione.
+Na ekranie głównym wybierz **Klasa 3** lub **Klasa 7**, a następnie przedmiot i temat. Zielony przycisk oznacza aktywną klasę 3, niebieski aktywną klasę 7. Aplikacja zapamiętuje ostatniego gracza każdej klasy. Przycisk **Zmień imię** pozwala nazwać bieżący profil bez utraty wyników. Opcja **Dodaj gracza** tworzy nowy profil w wybranej klasie.
 
-### Zestawy ćwiczeń – temat 1
-- Państwa Europy: 47 pytań, bez Cypru.
-- Województwa Polski: 16 województw na mapie.
-- Miasta wojewódzkie: 18 miast na mapie i 16 pytań o siedziby władz województw, w tym Bydgoszcz i Toruń oraz Gorzów Wielkopolski i Zielona Góra.
-- Polska – test mieszany: pełny zestaw 50 pytań z dwóch rozdziałów mapy Polski.
-- Teoria – Europa i Polska: 50 pytań na podstawie stron 88–90; wyjaśnienia i numer strony po odpowiedzi. Dane administracyjne dotyczą 2025 r.
-- Wielki test mieszany: 147 niepowtarzających się pozycji z czterech głównych rozdziałów (47 Europa + 16 województwa + 34 miasta + 50 teoria).
+Każdy gracz ma własne wyniki, rekordy, błędy i historię. Przy pierwszym odczycie starszego zapisu gra zachowuje identyfikatory i postępy istniejących profili w klasie 7 oraz tworzy osobny profil dla klasy 3. Zapis pozostaje na danym urządzeniu, w danych aplikacji lub przeglądarki. Usunięcie aplikacji albo wyczyszczenie jej danych może usunąć wyniki.
 
-Po rundzie zakładka „Błędne odpowiedzi” pokazuje pytanie, wybraną i poprawną odpowiedź wraz z literami, mapę (dla zadań mapowych) i wyjaśnienia. Szczegóły ostatnich 10 rund na rozdział są dostępne również w historii gracza; starsze rundy zachowują podsumowanie (do 100).
+## Klasa 3 · Matematyka
 
-Każde pytanie ma sześć różnych odpowiedzi, w tym pięć wiarygodnych dystraktorów, w mapach głównie z sąsiednich/pobliskich miejsc. W każdym rozdziale: pełny test, 15 pytań, powtórka błędów i osobny zapis postępów.
+Zeszyt ćwiczeń, strony 53–93. Zestaw zawiera 240 autorskich pytań, po 20 w każdym z 12 tematów. W 63 zadaniach pomagają skalowalne rysunki. Do odczytu długości służą podziałki, opisy i kratki na ilustracjach. Nie trzeba mierzyć ekranu.
 
-## Android
-Gotowy APK: [latest-build](https://github.com/xNadZzzZx/SchoolQuiz/releases/tag/latest-build) lub public/SchoolQuiz.apk. GitHub Actions publikuje plik po udanym teście i kompilacji. Podpis debug może się zmienić między buildami; przed regularną dystrybucją należy skonfigurować stały prywatny klucz podpisu.
+| Temat | Strony |
+| --- | --- |
+| Jednostki długości | 53, 55 |
+| Łamane i wielokąty | 54–56 |
+| Obwody figur | 57–61, 66 |
+| Liczby do 1000 | 62–65, 76 |
+| Działania do 1000 | 60, 66–68, 76 |
+| Pieniądze i zakupy | 63, 68–71, 77, 81 |
+| Zadania tekstowe i zagadki | 60, 66–67, 71–75, 77 |
+| Temperatura i kalendarz | 78–80, 91 |
+| Liczby rzymskie i daty | 82, 91 |
+| Zegary i upływ czasu | 83–86, 90–91, 93 |
+| Masa i ważenie | 74, 87–90 |
+| Zadania dodatkowe | 92–93 |
 
-## Web
-Włącz Settings → Pages → Deploy from a branch → main /docs. Można również otworzyć docs/index.html z pobranego repozytorium (wszystkie pliki muszą pozostać razem).
+Rozgrzewka losuje 5 pytań z tematu, pełny test zawiera 20 pytań. Powtórka ze wszystkich tematów losuje po jednym lub po dwa pytania z każdego tematu, łącznie 12 albo 24. Po zaznaczeniu odpowiedzi pojawia się objaśnienie i numer strony zeszytu.
 
-## Rozbudowa
-Silnik: docs/quiz-core.js i docs/app.js; profile: docs/profiles.js; moduły: docs/modules/europe.js, docs/modules/poland.js, docs/modules/theory.js oraz docs/modules/mixed.js. Nowy moduł rejestruje się w window.QUIZ_MODULES. Pola pytania: id, name, x, y, mapId, prompt, wrongOptions (co najmniej pięć), opcjonalnie context, explanation, point, category. Pytania tekstowe mają kind: 'text', bez geometrii, a opcjonalnie sourcePage; moduł mieszany wskazuje sourceId. Android pakuje ten sam katalog docs jako lokalne zasoby WebView.
+## Klasa 7 · Geografia
 
-## Dane
-Europa: Natural Earth (public domain); granice uproszczone; zakres szkolny, w tym Kosowo i Kazachstan. Polska: uproszczona, ręcznie odwzorowana geometria mapy z przekazanej fotografii podręcznika (podział administracyjny 2025). Nie jest to mapa geodezyjna.
+**Mapa polityczna Europy i podział administracyjny Polski** to temat z rozdziału 2 „Ludność i urbanizacja w Polsce” w podręczniku „Planeta Nowa 7”, Nowa Era, strony 88–90. Zestawy zawierają łącznie 147 różnych pytań.
+
+- **Państwa Europy** obejmują 47 pytań bez Cypru.
+- **Województwa Polski** obejmują 16 województw na mapie.
+- **Miasta wojewódzkie** obejmują 18 miast na mapie i 16 pytań o siedziby władz, w tym Bydgoszcz i Toruń oraz Gorzów Wielkopolski i Zieloną Górę.
+- **Polska – test mieszany** łączy 50 pytań o województwa i miasta.
+- **Teoria – Europa i Polska** obejmuje 50 pytań z wyjaśnieniami. Dane administracyjne dotyczą 2025 r.
+- **Wielki test mieszany** łączy wszystkie 147 pytań.
+
+Szybka gra zawiera 15 pytań. Pełny test obejmuje cały wybrany zestaw.
+
+## Powtórki i statystyki
+
+Każde pytanie ma sześć odpowiedzi w losowej kolejności. Zakładka **Błędne odpowiedzi** po rundzie pokazuje wybór gracza, prawidłową odpowiedź, pierwotne litery i dostępne ilustracje. Można powtórzyć same pomyłki. Gra zapisuje do 100 podsumowań na zestaw i szczegóły błędów z 10 ostatnich rund w każdym zestawie. Wyniki testów mieszanych są liczone osobno.
+
+## Uruchamianie
+
+Na Androidzie można pobrać [najnowszy testowy APK](https://github.com/xNadZzzZx/SchoolQuiz/releases/tag/latest-build). GitHub Actions publikuje wersję po testach, kompilacji i weryfikacji podpisu. Klucz testowy może się zmieniać. Jeżeli Android zgłosi konflikt podpisów, zachowaj zainstalowaną aplikację z jej danymi. Do regularnych aktualizacji potrzebny jest stały prywatny klucz podpisu.
+
+W przeglądarce otwórz plik `docs/index.html`, pozostawiając obok niego resztę katalogu `docs`. Ten sam katalog służy jako źródło plików dla Android WebView i GitHub Pages.
+
+## Kod i testy
+
+Polecenie `node scripts/test.mjs` sprawdza pytania, losowanie odpowiedzi, powtórki, nawigację, działanie profili i migrację wyników. Test wykorzystuje uproszczony model dokumentu.
+
+Za interfejs odpowiadają `docs/app.js`, `docs/style.css` i `docs/classes.css`. Logika gry jest w `docs/quiz-core.js`, profile w `docs/profiles.js`, a katalog przedmiotów w `docs/subjects.js`. Moduły w `docs/modules/` rejestrują się w `window.QUIZ_MODULES`. Pole `grade` określa klasę, a brak wartości w starszych modułach oznacza klasę 7. Matematyka korzysta z `docs/modules/math3.js` i rysunków w `docs/math-pictures.js`. Nowe pytania dopisuj na końcu tematu, aby zachować identyfikatory używane w historii.
+
+Mapa Europy opiera się na danych Natural Earth z domeny publicznej. Uproszczone granice uwzględniają Kosowo i Kazachstan. Mapa Polski ma ręcznie odwzorowane granice według podziału administracyjnego z 2025 r. Obie mapy służą do nauki.

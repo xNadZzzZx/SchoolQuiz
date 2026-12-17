@@ -1,4 +1,4 @@
-/* Grade 7 subject registry. New modules declare subjectId. */
+/* Curriculum by grade. Older modules without a grade belong to grade 7. */
 (() => {
   const subjects=[
     {id:'geography',name:'Geografia',icon:'🌍',color:'geo',description:'Mapy, państwa, województwa i teoria'},
@@ -11,6 +11,15 @@
     {id:'english',name:'Język angielski',icon:'ABC',color:'english',description:'Słownictwo i gramatyka'},
     {id:'other',name:'Pozostałe przedmioty',icon:'＋',color:'other',description:'Kolejne materiały szkolne'}
   ];
+  const younger=[
+    {...subjects[1],icon:'×',description:'Liczby, figury, czas i miary'},
+    {...subjects[6],description:'Czytanie i ortografia'},
+    {...subjects[7],description:'Słówka i zwroty'},
+    {id:'nature',name:'Przyroda',icon:'🌿',color:'biology',description:'Zwierzęta i rośliny'},
+    subjects[8]
+  ];
+  const subjectsFor=grade=>grade===3?younger:subjects;
+  const forGrade=(modules,grade)=>modules.filter(m=>(m.grade??7)===grade);
   const existing=['europe','poland-regions','poland-cities','poland-mixed','geography-theory','all-mixed'];
   const subjectOf=m=>m.subjectId||(existing.includes(m.id)?'geography':'other');
   const chapters=(modules,id)=>modules.filter(m=>subjectOf(m)===id);
@@ -20,11 +29,12 @@
   const topics=[
     {id:'geography-europe-poland-administration',subjectId:'geography',number:1,title:'Mapa polityczna Europy i podział administracyjny Polski',unit:'Rozdział 2. Ludność i urbanizacja w Polsce',book:'Planeta Nowa 7',bookDescription:'Podręcznik do geografii dla klasy 7 szkoły podstawowej',publisher:'Nowa Era',pages:'88–90'}
   ];
+  topics.push(...(window.Math3Topics||[]));
   const legacyTopic=topics[0].id;
   const legacyPages={'europe':'89','poland-regions':'90','poland-cities':'90','poland-mixed':'90','geography-theory':'88–90','all-mixed':'88–90'};
   function topicOf(m){
     const id=m.topicId||(existing.includes(m.id)?legacyTopic:null);
-    return topics.find(t=>t.id===id&&t.subjectId===subjectOf(m))?.id||subjectOf(m)+'-unassigned';
+    return topics.find(t=>t.id===id&&t.subjectId===subjectOf(m)&&(t.grade??7)===(m.grade??7))?.id||subjectOf(m)+'-unassigned';
   }
   function topicsFor(modules,subjectId){
     const list=chapters(modules,subjectId);
@@ -37,5 +47,5 @@
     const t=topics.find(x=>x.id===topicOf(m));
     return {book:m.book||t?.book||'',pages:q?.sourcePage||m.sourcePages||legacyPages[m.id]||t?.pages||''};
   }
-  window.SchoolQuizSubjects={subjects,subjectOf,chapters,primaryCount,topics,topicOf,topicsFor,topicModules,sourceOf};
+  window.SchoolQuizSubjects={subjects,subjectsFor,forGrade,subjectOf,chapters,primaryCount,topics,topicOf,topicsFor,topicModules,sourceOf};
 })();

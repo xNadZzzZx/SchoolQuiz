@@ -2,18 +2,40 @@
 (() => {
   'use strict';
   const KEY='schoolquiz.profiles.v2', LEGACY='schoolquiz.progress.v1';
+  const grades=[3,7];
   const isObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  // Keep the old storage key and all player/module IDs. Missing grades
+  // belong to the previous, grade-7-only edition.
+  function ensureGrades(data){
+    if(!isObject(data.lastByGrade))data.lastByGrade={};
+    for(const p of data.players)if(!grades.includes(p.grade))p.grade=7;
+    for(const grade of grades){
+      let first=data.players.find(p=>p.grade===grade);
+      if(!first){
+        const n=data.nextId++;
+        let num=n;
+        while(data.players.some(p=>p.name.toLocaleLowerCase('pl')==='gracz '+num))num++;
+        first={id:'p'+n,name:'Gracz '+num,grade,progress:{}};
+        data.players.push(first);
+      }
+      if(!data.players.some(p=>p.grade===grade&&p.id===data.lastByGrade[grade])){
+        data.lastByGrade[grade]=first.id;
+      }
+    }
+    select(data,data.activeId);
+    return data;
+  }
   function load(storage){
     try{
       const data=JSON.parse(storage.getItem(KEY)||'null');
       if(isObject(data)&&Array.isArray(data.players)&&data.players.length&&data.players.every(p=>isObject(p)&&typeof p.id==='string'&&typeof p.name==='string'&&isObject(p.progress))){
         if(!data.players.some(p=>p.id===data.activeId))data.activeId=data.players[0].id;
         data.nextId=Math.max(Number(data.nextId)||2,...data.players.map(p=>(Number(p.id.slice(1))||0)+1));
-        return data;
+        return ensureGrades(data);
       }
     }catch(_){}
     let legacy={};try{const p=JSON.parse(storage.getItem(LEGACY)||'{}');if(isObject(p))legacy=p;}catch(_){}
-    return {activeId:'p1',nextId:2,players:[{id:'p1',name:'Gracz 1',progress:legacy}]};
+    return ensureGrades({activeId:'p1',nextId:2,players:[{id:'p1',name:'Gracz 1',grade:7,progress:legacy}]});
   }
   function save(storage,data){try{storage.setItem(KEY,JSON.stringify(data));return true;}catch(_){return false;}}
   function active(data){return data.players.find(p=>p.id===data.activeId)||data.players[0];}
@@ -23,12 +45,22 @@
     if(data.players.some(p=>p.id!==except&&p.name.toLocaleLowerCase('pl')===name.toLocaleLowerCase('pl')))throw Error('Gracz o tej nazwie już istnieje.');
     return name;
   }
-  function add(data,value){
+  function add(data,value,grade=active(data).grade){
+    if(!grades.includes(grade))throw Error('Wybierz klasę.');
     const name=validName(data,value),id='p'+data.nextId++;
-    data.players.push({id,name,progress:{}});data.activeId=id;return active(data);
+    data.players.push({id,name,grade,progress:{}});select(data,id);return active(data);
   }
   function rename(data,value){const p=active(data);p.name=validName(data,value,p.id);return p;}
-  function select(data,id){if(!data.players.some(p=>p.id===id))return false;data.activeId=id;return true;}
+  function select(data,id){
+    const p=data.players.find(p=>p.id===id);
+    if(!p)return false;
+    data.activeId=id;
+    data.lastByGrade[p.grade]=id;
+    return true;
+  }
+  function forGrade(data,grade){
+    return data.players.find(p=>p.id===data.lastByGrade[grade]&&p.grade===grade);
+  }
   function progress(data,moduleId){
     const p=active(data).progress;
     if(!isObject(p[moduleId]))p[moduleId]={};
@@ -50,5 +82,5 @@
     // Keep details for ten recent rounds per chapter, summaries for one hundred.
     p.history.slice(10).forEach(r=>{delete r.mistakes;});
   }
-  window.SchoolQuizProfiles={KEY,LEGACY,load,save,active,add,rename,select,progress,totals,recordRound};
+  window.SchoolQuizProfiles={KEY,LEGACY,grades,forGrade,load,save,active,add,rename,select,progress,totals,recordRound};
 })();
