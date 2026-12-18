@@ -1,7 +1,7 @@
 /* Curriculum by grade. Older modules without a grade belong to grade 7. */
 (() => {
   const subjects=[
-    {id:'geography',name:'Geografia',icon:'🌍',color:'geo',description:'Mapy, państwa, województwa i teoria'},
+    {id:'geography',name:'Geografia',icon:'🌍',color:'geo',description:'Mapy, podział Polski i zmiany liczby ludności'},
     {id:'math',name:'Matematyka',icon:'➗',color:'math',description:'Obliczenia, algebra i geometria'},
     {id:'physics',name:'Fizyka',icon:'⚛',color:'physics',description:'Zjawiska, jednostki i zadania'},
     {id:'chemistry',name:'Chemia',icon:'⚗',color:'chemistry',description:'Pierwiastki, związki i reakcje'},
@@ -27,7 +27,8 @@
   // Bibliography and lesson metadata are deliberately separate from quiz IDs,
   // so moving quizzes between subjects/topics preserves existing player statistics.
   const topics=[
-    {id:'geography-europe-poland-administration',subjectId:'geography',number:1,title:'Mapa polityczna Europy i podział administracyjny Polski',unit:'Rozdział 2. Ludność i urbanizacja w Polsce',book:'Planeta Nowa 7',bookDescription:'Podręcznik do geografii dla klasy 7 szkoły podstawowej',publisher:'Nowa Era',pages:'88–90'}
+    {id:'geography-europe-poland-administration',subjectId:'geography',number:1,title:'Mapa polityczna Europy i podział administracyjny Polski',unit:'Rozdział 2. Ludność i urbanizacja w Polsce',book:'Planeta Nowa 7',bookDescription:'Podręcznik do geografii dla klasy 7 szkoły podstawowej',publisher:'Nowa Era',pages:'88–90'},
+    {id:'geography-population-change',grade:7,subjectId:'geography',number:2,title:'Zmiany liczby ludności',unit:'Rozdział 2. Ludność i urbanizacja w Polsce',book:'Planeta Nowa 7',bookDescription:'Podręcznik do geografii dla klasy 7 szkoły podstawowej',publisher:'Nowa Era',pages:'91–94'}
   ];
   topics.push(...(window.Math3Topics||[]));
   const legacyTopic=topics[0].id;

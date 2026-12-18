@@ -6,6 +6,8 @@ await import('../docs/modules/theory.js');
 await import('../docs/modules/mixed.js');
 await import('../docs/modules/math3.js');
 await import('../docs/math-pictures.js');
+await import('../docs/modules/population.js');
+await import('../docs/population-figures.js');
 await import('../docs/quiz-core.js');
 await import('../docs/profiles.js');
 await import('../docs/subjects.js');
@@ -96,7 +98,7 @@ memory.clear();
 await import('../docs/app.js');
 assert.ok(html.includes('Wybierz przedmiot'));
 assert.ok(html.includes('Matematyka')&&html.includes('Fizyka')&&html.includes('Chemia'));
-assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),147);
+assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),247);
 buttons.get('subject:math').onclick();
 assert.ok(html.includes('W przygotowaniu'));
 assert.ok(!html.includes('data-mode='));
@@ -104,8 +106,9 @@ buttons.get('all-subjects').onclick();
 buttons.get('subject:geography').onclick();
 const registry=window.SchoolQuizSubjects;
 const topicId='geography-europe-poland-administration';
-assert.equal(registry.topicsFor(window.QUIZ_MODULES,'geography').length,1);
-assert.ok(grade7.every(m=>registry.topicOf(m)===topicId));
+assert.equal(registry.topicsFor(window.QUIZ_MODULES,'geography').length,2);
+const geography1=registry.topicModules(grade7,topicId);
+assert.deepEqual(geography1,[europe,regions,cities,mixed,theory,allMixed]);
 assert.equal(registry.topicModules(window.QUIZ_MODULES,topicId).length,6);
 assert.equal(registry.primaryCount(registry.topicModules(window.QUIZ_MODULES,topicId)),147);
 assert.equal(registry.sourceOf(europe).pages,'89');
@@ -122,7 +125,7 @@ assert.ok(html.includes('Podręcznik, str. 89 · Planeta Nowa 7'));
 buttons.get('all-topics').onclick();
 assert.ok(buttons.get('topic:'+topicId));
 buttons.get('topic:'+topicId).onclick();
-for (const module of grade7) {
+for (const module of geography1) {
   const count=questions(module).length;
   buttons.get(module.id+':all').onclick();
   let texts=0,maps=0,firstWrong=null;
@@ -218,9 +221,9 @@ const math=registry.forGrade(window.QUIZ_MODULES,3);
 const units=math.filter(m=>!m.isAggregate),review=math.find(m=>m.id==='math3-mix');
 const bank=units.flatMap(m=>m.questions);
 assert.equal(units.length,12);
-assert.equal(grade7.length,6);
+assert.equal(grade7.length,12);
 assert.equal(registry.primaryCount(math),240);
-assert.equal(registry.primaryCount(window.QUIZ_MODULES),387);
+assert.equal(registry.primaryCount(window.QUIZ_MODULES),487);
 assert.deepEqual(registry.chapters(math,'math'),math);
 assert.equal(registry.topicsFor(grade7,'math').length,0);
 assert.equal(new Set(bank.map(q=>JSON.stringify([q.prompt,q.draw]))).size,240);
@@ -327,5 +330,124 @@ assert.ok(html.includes('Państwa Europy')&&!html.includes('Zegary i upływ czas
 click('home');
 click('grade-3');
 assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
-Math.random=originalRandom;
+
 console.log('Passed: 240 maths questions, 63 diagrams, pages 53–93, balanced reviews, grade selection, history isolation and legacy migration.');
+
+// Geography, textbook topic 2. Verify membership, the lesson data and the two
+// ways to answer. Neither recalling nor revealing counts as an attempt.
+const popTopic='geography-population-change';
+const popModules=registry.topicModules(grade7,popTopic);
+const popParts=popModules.filter(m=>!m.isAggregate);
+const popTest=popModules.find(m=>m.id==='pop-mix');
+const popBank=popParts.flatMap(m=>questions(m));
+assert.equal(popParts.length,5);
+assert.ok(popParts.every(m=>m.questions.length===20&&registry.subjectOf(m)==='geography'));
+assert.equal(registry.primaryCount(popModules),100);
+assert.equal(new Set(popBank.map(q=>q.prompt)).size,100);
+assert.deepEqual(new Set(popBank.map(q=>q.id)),new Set(popTest.questions.map(q=>q.id)));
+assert.equal(window.QuizCore.round(popTest,'all').length,100);
+assert.equal(popBank.filter(q=>q.popFigure).length,27);
+assert.deepEqual([...new Set(popBank.map(q=>q.sourcePage))].sort(),[91,92,93,94]);
+for(const q of popTest.questions){
+  const origin=sourceModule(popTest,q);
+  assert.ok(popParts.includes(origin)&&questions(origin).some(x=>x.id===q.id&&x.name===q.name));
+  assert.equal(registry.sourceOf(origin,q).book,'Planeta Nowa 7');
+  assert.equal(registry.sourceOf(origin,q).pages,q.sourcePage);
+  assert.ok(q.explanation&&q.prompt&&q.name&&q.wrongOptions.every(x=>x.trim()));
+  if(q.popFigure){
+    const pic=window.PopulationFigure(q.popFigure);
+    assert.ok(pic.includes('<figure')&&pic.includes('</figure>'));
+    assert.ok(pic.includes('<table>')||pic.includes('role="img"'));
+    assert.doesNotMatch(pic,/NaN|undefined|<script|Infinity/);
+  }
+}
+for(let trial=0;trial<100;trial++){
+  const sample=window.QuizCore.round(popTest,'quick');
+  assert.equal(new Set(sample.map(q=>q.id)).size,20);
+  for(const m of popParts)assert.equal(sample.filter(q=>q.sourceId===m.id).length,4);
+}
+const polishNumber=q=>Number(q.name.replace('−','-').replace(',','.').replaceAll(' ','').replace('‰',''));
+const calcAnswer=id=>polishNumber(popBank.find(q=>q.id==='pop-calc-'+id));
+const rawPN=272451-409036,rawRate=rawPN*1000/37636510;
+assert.equal(calcAnswer('poland-pn'),rawPN);
+assert.equal(calcAnswer('poland-rate'),Number(rawRate.toFixed(1)));
+assert.equal(calcAnswer('birthrate'),Number((272451*1000/37636510).toFixed(1)));
+assert.equal(calcAnswer('people'),386-429);
+assert.equal(calcAnswer('rate'),(620-470)/50);
+assert.equal(calcAnswer('town'),(160-260)/20);
+assert.equal(calcAnswer('two-rates'),Number((9.5-11.2).toFixed(1)));
+assert.equal(calcAnswer('births'),215-35);
+assert.equal(calcAnswer('deaths'),740-65);
+assert.equal(calcAnswer('reverse'),8*4);
+assert.equal(calcAnswer('population'),90*1000/3);
+assert.equal(calcAnswer('read-row'),(290-320)/30);
+assert.equal(calcAnswer('target'),108+12*2);
+
+click('grade-7');
+assert.ok(html.includes('247 pytań'));
+click('subject:geography');
+assert.ok(html.includes('Zmiany liczby ludności')&&html.includes('Strony 91–94')&&html.includes('Strony 88–90'));
+click('topic:'+popTopic);
+assert.ok(html.includes('Próbny sprawdzian')&&html.includes('100 pytań')&&buttons.has('pop-recall'));
+assert.equal(Object.keys(P.active(P.load(localStorage)).progress).filter(id=>id.startsWith('pop-')).length,0);
+const eHTML=v=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function playPopulation(count,recall,miss){
+  const visited=new Set();
+  for(let i=0;i<count;i++){
+    assert.ok(html.includes('Pytanie '+(i+1)+' z '+count));
+    const q=popBank.find(q=>html.includes('<h1>'+eHTML(q.prompt)+'</h1>'));
+    assert.ok(q&&!visited.has(q.id));
+    visited.add(q.id);
+    assert.equal(html.includes('class="pop-figure"'),!!q.popFigure);
+    if(recall){
+      assert.ok(!buttons.has('answer:0')&&!buttons.has('next'));
+      assert.ok(!html.includes('class="explanation"'));
+      click('show-options');
+    }
+    const choices=[...html.matchAll(/class="letter">[A-F]<\/span><span>(.*?)<\/span><\/button>/g)].map(x=>x[1]);
+    assert.equal(choices.length,6,q.id);
+    const correct=choices.indexOf(eHTML(q.name));
+    assert.notEqual(correct,-1,q.id);
+    click('answer:'+(miss?(correct+1)%6:correct));
+    assert.ok(html.includes(eHTML(q.explanation))&&html.includes('Podręcznik, str. '+q.sourcePage));
+    assert.equal(html.includes('class="choice wrong"'),miss);
+    click('next');
+  }
+  assert.ok(html.includes('Runda zakończona'));
+  return visited;
+}
+for(const m of popParts){
+  click(m.id+':all');
+  const played=playPopulation(20,false,true);
+  assert.deepEqual(played,new Set(questions(m).map(q=>q.id)));
+  click('tab-errors');
+  assert.equal((html.match(/class="pop-figure"/g)||[]).length,questions(m).filter(q=>q.popFigure).length);
+  assert.equal(P.progress(P.load(localStorage),m.id).missed.length,20);
+  click('repeat');
+  assert.deepEqual(playPopulation(20,false,false),played);
+  assert.equal(P.progress(P.load(localStorage),m.id).missed.length,0);
+  click('home');
+}
+buttons.get('pop-recall').onchange({target:{checked:true}});
+click('pop-mix:quick');
+assert.equal(P.active(P.load(localStorage)).populationRecall,true);
+assert.equal(P.totals(P.progress(P.load(localStorage),'pop-mix')).answered,0);
+const mock=playPopulation(20,true,true);
+click('home');
+assert.ok(html.includes('id="pop-recall" checked'));
+click('pop-mix:missed');
+assert.deepEqual(playPopulation(20,true,false),mock);
+click('home');
+buttons.get('pop-recall').onchange({target:{checked:false}});
+click('pop-mix:all');
+assert.equal(playPopulation(100,false,false).size,100);
+const completed=P.active(P.load(localStorage));
+assert.equal(completed.progress['pop-mix'].history[0].correct,100);
+assert.deepEqual(completed.progress['all-mixed'],grade7Before.progress['all-mixed']);
+click('home');
+click('all-subjects');
+click('grade-3');
+assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
+assert.ok(!html.includes('Zmiany liczby ludności'));
+Math.random=originalRandom;
+console.log('Passed: 100 population questions, 27 visual exercises, recalculated examples, recall mode, retries, 20/100-question tests and profile isolation.');

@@ -61,10 +61,12 @@
   function forGrade(data,grade){
     return data.players.find(p=>p.id===data.lastByGrade[grade]&&p.grade===grade);
   }
-  function progress(data,moduleId){
+  function progress(data,moduleId,create=true){
     const p=active(data).progress;
-    if(!isObject(p[moduleId]))p[moduleId]={};
-    const m=p[moduleId];
+    // A read-only view must not add unplayed topics to a saved profile.
+    const entry=isObject(p[moduleId])?p[moduleId]:{};
+    if(create)p[moduleId]=entry;
+    const m=create?entry:{...entry};
     if(!isObject(m.attempts))m.attempts={};
     if(!Array.isArray(m.missed))m.missed=[];
     if(!Array.isArray(m.history))m.history=[];

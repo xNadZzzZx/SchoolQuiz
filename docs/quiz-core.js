@@ -33,13 +33,14 @@
       const ids=new Set(only);
       return shuffle(all.filter(q=>ids.has(q.id)));
     }
-    if(module.id==='math3-mix'){
+    if(module.id==='math3-mix'||(module.id==='pop-mix'&&mode==='quick')){
+      const perGroup=module.id==='pop-mix'?4:(mode==='quick'?1:2);
       const groups=new Map();
       for(const q of all){
         if(!groups.has(q.sourceId))groups.set(q.sourceId,[]);
         groups.get(q.sourceId).push(q);
       }
-      return shuffle([...groups.values()].flatMap(group=>shuffle(group).slice(0,mode==='quick'?1:2)));
+      return shuffle([...groups.values()].flatMap(group=>shuffle(group).slice(0,perGroup)));
     }
     const deck=shuffle(all);
     return mode==='quick'?deck.slice(0,module.grade===3?5:15):deck;

@@ -11,10 +11,11 @@ try { storage=localStorage; } catch (_) { /* Play without persistence if storage
 const data=profiles.load(storage);
 const player=()=>profiles.active(data);
 const younger=()=>player().grade===3;
-const picture=q=>q?.draw?window.MathPicture(q.draw):'';
+const population='geography-population-change';
+const picture=q=>q?.popFigure?window.PopulationFigure(q.popFigure):q?.draw?window.MathPicture(q.draw):'';
 let s=null,storageOK=profiles.save(storage,data),activeSubject=null,activeTopic=null;
 let modules=[],subjects=[];
-function progress(m){return profiles.progress(data,m.id)}
+function progress(m,create=true){return profiles.progress(data,m.id,create)}
 function store(){storageOK=profiles.save(storage,data);return storageOK;}
 function frame(html,back=false){
   root.className='grade-'+player().grade;
@@ -36,15 +37,15 @@ function sourceText(m,q){
   return src.pages?label+', str. '+src.pages+(src.book?' · '+src.book:''):src.book;
 }
 function modes(m,p){
-  const mix=m.id==='math3-mix';
+  const mix=m.id==='math3-mix', mock=m.id==='pop-mix';
   const mode=(id,title,sub,disabled=false)=>`<button class="mode" data-m="${esc(m.id)}" data-mode="${id}" ${disabled?'disabled':''}>
     <strong>${title}</strong><span>${sub}</span></button>`;
-  return mode('quick',mix?'12 pytań':younger()?'Rozgrzewka':'Szybka gra',mix?'Po jednym z każdego tematu':(younger()?5:15)+' losowych pytań')+
-    mode('all',mix?'24 pytania':'Pełny test',mix?'Po dwa z każdego tematu':questions(m).length+' pytań w losowej kolejności')+
+  return mode('quick',mock?'Próbny sprawdzian':mix?'12 pytań':younger()?'Rozgrzewka':'Szybka gra',mock?'20 pytań · po 4 z każdej części':mix?'Po jednym z każdego tematu':(younger()?5:15)+' losowych pytań')+
+    mode('all',mock?'Wszystkie pytania':mix?'24 pytania':'Pełny test',mix?'Po dwa z każdego tematu':questions(m).length+' pytań w losowej kolejności')+
     mode('missed','Powtórka błędów',p.missed.length?'Do utrwalenia · '+p.missed.length:'Brak błędów do powtórki',!p.missed.length);
 }
 function chapterCard(m){
-  const p=progress(m),known=questions(m).filter(q=>p.attempts[q.id]?.right>0).length;
+  const p=progress(m,false),known=questions(m).filter(q=>p.attempts[q.id]?.right>0).length;
   return `<section class="card module">
     <span class="tag">${esc(m.subject)}${younger()?' · Klasa 3':''}</span>
     <h2>${esc(m.title)}</h2><p>${esc(m.description)}</p>
@@ -78,7 +79,7 @@ function home(){
   frame(`<main class="home">${gradePicker()}
     <div class="school-hero"><h1>Wybierz przedmiot</h1><button id="profile-stats" class="secondary">Statystyki</button></div>
     <div class="subjects-grid">${cards}</div>${profilePanel()}
-    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz 1.5.0</p></main>`);
+    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz 1.6.0</p></main>`);
   for(const grade of profiles.grades){
     el('grade-'+grade).onclick=()=>switchPlayer(profiles.forGrade(data,grade).id);
   }
@@ -157,6 +158,20 @@ function openSubject(id){
   el('back').onclick=home;el('all-subjects').onclick=home;
   root.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>openTopic(id,b.dataset.topic));
 }
+function populationIntro(){
+  return `<section class="pop-study">
+    <details>
+      <summary>Przypomnij sobie wzory i przykład</summary>
+      <p><strong>PN = U − Z</strong> &nbsp; Od liczby urodzeń odejmij liczbę zgonów. Wynik podaj w osobach.</p>
+      <p><strong>W<sub>PN</sub> = (PN : L) · 1000</strong> &nbsp; L to liczba mieszkańców. Wynik w promilach (‰) opisuje różnicę na każdy tysiąc osób.</p>
+      <p>Wśród 10 000 mieszkańców urodziło się 80 dzieci, a zmarło 110 osób. PN wyniósł 80 − 110 = −30 osób. Współczynnik to (−30 : 10 000) · 1000 = −3‰.</p>
+      <p>Na 1000 mieszkańców zgonów było o 3 więcej niż urodzeń. Do pełnej zmiany liczby ludności dolicz jeszcze przyjazdy i odejmij wyjazdy.</p>
+    </details>
+    <label class="pop-recall"><input type="checkbox" id="pop-recall" ${player().populationRecall?'checked':''}>
+      <span><strong>Najpierw odpowiedz z pamięci</strong><small>Warianty A–F zobaczysz dopiero po naciśnięciu przycisku.</small></span>
+    </label>
+  </section>`;
+}
 function openTopic(subjectId,topicId){
   const sub=subjects.find(x=>x.id===subjectId);
   const t=topicsFor(modules,subjectId).find(x=>x.id===topicId);
@@ -165,6 +180,15 @@ function openTopic(subjectId,topicId){
   const list=topicModules(modules,topicId);
   if(younger()&&subjectId==='math'){
     frame('<main class="math-start"><nav class="topic-breadcrumb"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Matematyka</button></nav>'+list.map(chapterCard).join('')+'</main>',true);
+  }else if(topicId===population){
+    frame(`<main class="pop-learn">
+      <nav class="topic-breadcrumb" aria-label="Nawigacja"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Geografia</button></nav>
+      <section class="pop-head"><span>GEOGRAFIA &nbsp; / &nbsp; TEMAT 2</span>
+      <h1>${esc(t.title)}</h1><p>${esc(t.book)} · ${esc(t.publisher)} · str. ${esc(t.pages)} &nbsp; / &nbsp; ${primaryCount(list)} pytań</p></section>
+      ${populationIntro()}
+      <div class="modules">${list.map(chapterCard).join('')}</div>
+    </main>`,true);
+    el('pop-recall').onchange=e=>{player().populationRecall=e.target.checked;store();};
   }else frame('<main><nav class="topic-breadcrumb" aria-label="Nawigacja"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ '+esc(sub.name)+'</button></nav><section class="card topic-heading"><span class="tag">'+esc(sub.name)+(t.number?' · Temat '+esc(t.number):'')+'</span><h1>'+esc(t.title)+'</h1>'+(t.unit?'<p>'+esc(t.unit)+'</p>':'')+topicReference(t)+'<p class="topic-count">'+primaryCount(list)+' pytań · wybierz zestaw ćwiczeń</p></section><div class="modules">'+list.map(chapterCard).join('')+'</div></main>',true);
   el('back').onclick=()=>openSubject(subjectId);
   el('all-subjects').onclick=home;
@@ -189,7 +213,7 @@ function renamePlayer(){
   const input=el('rename-name');if(input.focus)input.focus();if(input.select)input.select();
 }
 function profileStats(){
-  s=null;activeSubject=null;activeTopic=null;const records=modules.map(m=>({m,p:progress(m)})),sum=records.reduce((a,{p})=>{const t=profiles.totals(p);a.right+=t.right;a.wrong+=t.wrong;a.rounds+=p.rounds;return a;},{right:0,wrong:0,rounds:0});
+  s=null;activeSubject=null;activeTopic=null;const records=modules.map(m=>({m,p:progress(m,false)})),sum=records.reduce((a,{p})=>{const t=profiles.totals(p);a.right+=t.right;a.wrong+=t.wrong;a.rounds+=p.rounds;return a;},{right:0,wrong:0,rounds:0});
   const answered=sum.right+sum.wrong,accuracy=answered?Math.round(sum.right*100/answered)+'%':'—';
   const history=records.flatMap(({m,p})=>p.history.map(r=>({...r,title:m.title,moduleId:m.id}))).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,20);
   const recent=history.length?history.map((r,i)=>'<div class="history-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(new Date(r.date).toLocaleString('pl-PL'))+' · '+esc(({all:'Pełny test',quick:'Szybka gra',missed:'Powtórka'})[r.mode]||'Test')+'</small></div><div class="history-score"><strong>'+esc(r.correct)+'/'+esc(r.total)+' · '+esc(r.percent)+'%</strong>'+(Array.isArray(r.mistakes)?'<button id="history-review-'+i+'" class="history-review">Błędne odpowiedzi ('+r.mistakes.length+')</button>':'')+'</div></div>').join(''):'<p>Brak zapisanych rund. Rozpocznij test!</p>';
@@ -205,22 +229,44 @@ function start(m,mode,only){
   s={m,mode,deck,pos:0,correct:0,streak:0,bestStreak:0,wrong:[],mistakes:[],done:false};
   prepare();
 }
-function prepare(){const q=s.deck[s.pos];s.selected=null;s.zoom=hasMap(s.m,q)&&(q.zoomDefault??!!(q.point||q.small));s.choices=pickChoices(s.m,q);question()}
+function prepare(){const q=s.deck[s.pos];s.selected=null;s.revealed=false;s.zoom=hasMap(s.m,q)&&(q.zoomDefault??!!(q.point||q.small));s.choices=pickChoices(s.m,q);question()}
 function map(module=s.m,q=s.deck[s.pos],zoom=s.zoom){const m=sourceModule(module,q),w=m.width,h=m.height,mapId=q.mapId??q.id;let view=[0,0,w,h];if(zoom){const a=q.point?120:190,b=a*.8;view=[Math.max(0,Math.min(w-a,q.x-a/2)),Math.max(0,Math.min(h-b,q.y-b/2)),a,b]}let paths=[...m.paths.filter(p=>p.id!==mapId),...m.paths.filter(p=>p.id===mapId)];return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view.join(' ')+'" role="img" aria-label="Mapa z zaznaczonym miejscem"><rect width="'+w+'" height="'+h+'" fill="#dceef5"/>'+paths.map(p=>'<path d="'+p.d+'" fill="'+(p.id===mapId?'#ffb13b':p.id?'#eef1d9':'#d7dcde')+'" stroke="'+(p.id===mapId?'#8f5615':'#82939a')+'" stroke-width="'+(p.id===mapId?1.7:.7)+'" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('')+(q.point?'<circle cx="'+q.x+'" cy="'+q.y+'" r="'+(zoom?2.8:5.5)+'" fill="#ffb13b" stroke="#7c450e" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="'+q.x+'" cy="'+q.y+'" r="'+(zoom?6:10)+'" fill="none" stroke="#a95705" stroke-dasharray="3 3" stroke-width="1.5" vector-effect="non-scaling-stroke"/>':'')+'</svg>'}
 function question(){
   const q=s.deck[s.pos],done=s.selected!==null,ok=s.selected===q.id;
   const origin=sourceModule(s.m,q),showMap=hasMap(s.m,q);
   const mapPanel=showMap?'<section class="card"><div class="maphead"><strong><i class="dot"></i>'+esc(q.mapLabel||"Zaznaczone państwo")+'</strong><button class="zoom" id="zoom">'+(s.zoom?'Cała mapa':'Przybliż')+'</button></div><div class="map" id="map">'+map()+'</div><p class="note">'+esc(origin.note||"Natural Earth • granice uproszczone • mikropaństwa oznaczone punktem.")+'</p></section>':'';
-  const feedback=done?(ok?'Świetnie! Poprawna odpowiedź.':'Poprawna odpowiedź: '+esc(q.name)+'.'):'Wybierz jedną z sześciu odpowiedzi.';
+  const feedback=done?(ok?'Świetnie! Poprawna odpowiedź.':'Poprawna odpowiedź: '+esc(q.name)):'Wybierz jedną z sześciu odpowiedzi.';
   const reference=sourceText(origin,q);
   const source=done&&reference?'<div class="source-note">'+esc(reference)+'</div>':'';
-  frame('<main><div class="status"><span>Pytanie '+(s.pos+1)+' z '+s.deck.length+'</span><span>✓ '+s.correct+' pkt · Seria: '+s.streak+'</span></div><div class="track"><div style="width:'+(100*(s.pos+(done?1:0))/s.deck.length)+'%"></div></div><div class="play'+(showMap?'':' text-play')+'">'+mapPanel+'<section class="card answers">'+(q.category?'<span class="tag">'+esc(q.category)+'</span>':'')+'<h1>'+esc(q.prompt||"Jak nazywa się to państwo?")+'</h1>'+(q.context?'<p class="question-context">'+esc(q.context)+'</p>':'')+picture(q)+'<div class="choices'+(younger()&&s.choices.some(c=>c.name.length>10)?' longer':'')+'">'+s.choices.map((c,i)=>'<button data-answer="'+i+'" class="choice'+(done?(c.id===q.id?' correct':c.id===s.selected?' wrong':' dim'):'')+'" '+(done?'disabled':'')+'><span class="letter">'+'ABCDEF'[i]+'</span><span>'+esc(c.name)+'</span></button>').join('')+'</div><div aria-live="polite" class="feedback '+(done?(ok?'good':'bad'):'')+'">'+feedback+(done&&q.explanation?'<div class="explanation">'+esc(q.explanation)+'</div>':'')+source+'</div><button id="next" class="primary" '+(done?'':'disabled')+'>'+(s.pos+1===s.deck.length?'Zobacz wynik':'Następne pytanie')+' ›</button></section></div></main>',true);
+  const recall=activeTopic===population&&player().populationRecall&&!s.revealed&&!done;
+  const long=younger()&&s.choices.some(c=>c.name.length>10);
+  const panel=recall?`<div class="pop-pause">
+      <p>Spróbuj odpowiedzieć własnymi słowami lub zapisz obliczenia.</p>
+      <button id="show-options" class="primary">Pokaż odpowiedzi A–F</button>
+    </div>`:`<div class="choices${long?' longer':''}">${s.choices.map((c,i)=>{
+      const state=done?(c.id===q.id?' correct':c.id===s.selected?' wrong':' dim'):'';
+      return `<button data-answer="${i}" class="choice${state}" ${done?'disabled':''}><span class="letter">${'ABCDEF'[i]}</span><span>${esc(c.name)}</span></button>`;
+    }).join('')}</div>
+    <div aria-live="polite" class="feedback ${done?(ok?'good':'bad'):''}">${feedback}${done&&q.explanation?'<div class="explanation">'+esc(q.explanation)+'</div>':''}${source}</div>
+    <button id="next" class="primary" ${done?'':'disabled'}>${s.pos+1===s.deck.length?'Zobacz wynik':'Następne pytanie'} ›</button>`;
+  frame(`<main${activeTopic===population?' class="pop-play"':''}>
+    <div class="status"><span>Pytanie ${s.pos+1} z ${s.deck.length}</span><span>✓ ${s.correct} pkt · Seria: ${s.streak}</span></div>
+    <div class="track"><div style="width:${100*(s.pos+(done?1:0))/s.deck.length}%"></div></div>
+    <div class="play${showMap?'':' text-play'}">${mapPanel}<section class="card answers">
+      ${q.category?'<span class="tag">'+esc(q.category)+'</span>':''}
+      <h1>${esc(q.prompt||'Jak nazywa się to państwo?')}</h1>
+      ${q.context?'<p class="question-context">'+esc(q.context)+'</p>':''}${picture(q)}${panel}
+    </section></div></main>`,true);
+  if(recall){
+    el('show-options').onclick=()=>{s.revealed=true;question();};
+    return;
+  }
   if(showMap)el('zoom').onclick=()=>{s.zoom=!s.zoom;el('map').innerHTML=map();el('zoom').textContent=s.zoom?'Cała mapa':'Przybliż'};
   root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(s.choices[Number(b.dataset.answer)].id));
   el('next').onclick=()=>{if(s.selected===null)return;if(s.pos+1===s.deck.length)finish();else{s.pos++;prepare()}};
 }
 function answer(id){if(s.selected!==null||!s.choices.some(c=>c.id===id))return;const q=s.deck[s.pos],p=progress(s.m),a=p.attempts[q.id]||{right:0,wrong:0};s.selected=id;if(id===q.id){s.correct++;s.streak++;s.bestStreak=Math.max(s.streak,s.bestStreak);a.right++;p.missed=p.missed.filter(x=>x!==q.id)}else{s.streak=0;s.wrong.push(q.id);s.mistakes.push({qId:q.id,number:s.pos+1,chosen:s.choices.find(c=>c.id===id).name,correct:q.name,chosenLetter:'ABCDEF'[s.choices.findIndex(c=>c.id===id)],correctLetter:'ABCDEF'[s.choices.findIndex(c=>c.id===q.id)],zoom:s.zoom});a.wrong++;if(!p.missed.includes(q.id))p.missed.push(q.id)}p.attempts[q.id]=a;store();question();
-  if(younger())el('next').scrollIntoView?.({block:'nearest'});
+  if(younger()||activeTopic===population)el('next').scrollIntoView?.({block:'nearest'});
 }
 function mistakeCards(module,mistakes){
   if(!mistakes.length)return '<p class="review-empty">Brawo! Wszystkie odpowiedzi były poprawne.</p>';

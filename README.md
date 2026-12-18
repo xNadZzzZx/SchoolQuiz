@@ -1,4 +1,4 @@
-# SchoolQuiz 1.5.0
+# SchoolQuiz 1.6.0
 
 SchoolQuiz działa po polsku na Androidzie i w przeglądarce. Pytania, mapy i rysunki są dostępne offline. Gra nie wymaga konta.
 
@@ -31,6 +31,10 @@ Rozgrzewka losuje 5 pytań z tematu, pełny test zawiera 20 pytań. Powtórka ze
 
 ## Klasa 7 · Geografia
 
+Dwa tematy zawierają łącznie 247 różnych pytań.
+
+### Temat 1. Mapa polityczna Europy i podział administracyjny Polski
+
 **Mapa polityczna Europy i podział administracyjny Polski** to temat z rozdziału 2 „Ludność i urbanizacja w Polsce” w podręczniku „Planeta Nowa 7”, Nowa Era, strony 88–90. Zestawy zawierają łącznie 147 różnych pytań.
 
 - **Państwa Europy** obejmują 47 pytań bez Cypru.
@@ -41,6 +45,20 @@ Rozgrzewka losuje 5 pytań z tematu, pełny test zawiera 20 pytań. Powtórka ze
 - **Wielki test mieszany** łączy wszystkie 147 pytań.
 
 Szybka gra zawiera 15 pytań. Pełny test obejmuje cały wybrany zestaw.
+
+### Temat 2. Zmiany liczby ludności
+
+Na podstawie stron 91–94 podręcznika „Planeta Nowa 7” przygotowano 100 autorskich pytań. Każda z pięciu części ma 20 zadań.
+
+1. Ludność Polski po wojnie
+2. Urodzenia, zgony i migracje
+3. Obliczenia krok po kroku
+4. Rodziny i regiony Polski
+5. Polska na tle Europy
+
+W 27 zadaniach przydają się wykresy, tabele, mapa lub legenda. Po odpowiedzi sprawdź uzasadnienie i odsyłacz do podręcznika. Do ćwiczeń rachunkowych użyto danych z podanych lat i przykładów z wymyślonych miejscowości. Współczynnik dla Polski z 2023 r. zaokrąglamy do jednego miejsca po przecinku.
+
+Opcja **Najpierw odpowiedz z pamięci** pozwala najpierw podać własny wynik, a następnie odsłonić warianty odpowiedzi. W zestawie mieszanym **Próbny sprawdzian** losuje po cztery pytania z każdej części. Pełny test zawiera wszystkie 100 pytań z tego tematu.
 
 ## Powtórki i statystyki
 
@@ -56,6 +74,6 @@ W przeglądarce otwórz plik `docs/index.html`, pozostawiając obok niego reszt�
 
 Polecenie `node scripts/test.mjs` sprawdza pytania, losowanie odpowiedzi, powtórki, nawigację, działanie profili i migrację wyników. Test wykorzystuje uproszczony model dokumentu.
 
-Za interfejs odpowiadają `docs/app.js`, `docs/style.css` i `docs/classes.css`. Logika gry jest w `docs/quiz-core.js`, profile w `docs/profiles.js`, a katalog przedmiotów w `docs/subjects.js`. Moduły w `docs/modules/` rejestrują się w `window.QUIZ_MODULES`. Pole `grade` określa klasę, a brak wartości w starszych modułach oznacza klasę 7. Matematyka korzysta z `docs/modules/math3.js` i rysunków w `docs/math-pictures.js`. Nowe pytania dopisuj na końcu tematu, aby zachować identyfikatory używane w historii.
+Za interfejs odpowiadają `docs/app.js`, `docs/style.css` i `docs/classes.css`. Logika gry jest w `docs/quiz-core.js`, profile w `docs/profiles.js`, a katalog przedmiotów w `docs/subjects.js`. Moduły w `docs/modules/` rejestrują się w `window.QUIZ_MODULES`. Pole `grade` określa klasę, a brak wartości w starszych modułach oznacza klasę 7. Matematyka korzysta z `docs/modules/math3.js` i rysunków w `docs/math-pictures.js`. Drugi temat geografii korzysta z plików `docs/modules/population.js`, `docs/population-figures.js` i `docs/population.css`. Nowe pytania dopisuj na końcu tematu, aby zachować identyfikatory używane w historii.
 
 Mapa Europy opiera się na danych Natural Earth z domeny publicznej. Uproszczone granice uwzględniają Kosowo i Kazachstan. Mapa Polski ma ręcznie odwzorowane granice według podziału administracyjnego z 2025 r. Obie mapy służą do nauki.

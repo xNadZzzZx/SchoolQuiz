@@ -1,0 +1,65 @@
+/* Geography lesson 2. Keep the same reading width in the game and the error log. */
+.pop-head {
+  color:#fff;background:#123d5c;border-radius:20px;padding:24px;
+  border-bottom:5px solid #21aa9c
+}
+.pop-head span {font-size:12px;letter-spacing:1.6px;color:#a6eae4;font-weight:800}
+.pop-head h1 {margin:9px 0;font-size:clamp(26px,4vw,36px);line-height:1.14}
+.pop-head p {font-size:15px;color:#e5f1fb;margin:0}
+.pop-study {
+  margin:12px 0 20px;background:#fff;border:1px solid #c8dce9;border-radius:16px;
+  overflow:hidden
+}
+.pop-study summary {cursor:pointer;color:#115478;font-weight:770;padding:14px 18px}
+.pop-study details[open] {padding-bottom:10px}
+.pop-study p {max-width:75ch;color:#294a60;margin:0 18px 10px}
+.pop-recall {display:flex;align-items:center;gap:12px;padding:15px 18px;border-top:1px solid #d5e5ee;cursor:pointer}
+.pop-recall>span {display:grid;gap:3px;line-height:1.25}
+.pop-recall small {color:#465f78}
+.pop-recall input {min-width:23px;width:23px;height:23px;accent-color:#09665b;margin:0}
+.pop-learn .modules {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pop-learn .module {display:flex;flex-direction:column;min-width:0}
+.pop-learn .module>p {margin:4px 0}
+.pop-learn .tag {font-size:11px;color:#186491}
+.pop-learn .module h2 {margin-top:5px;line-height:1.22}
+.pop-learn .module .stats {margin-top:auto;padding-top:12px;margin-bottom:7px}
+.pop-learn .module .mode {margin:8px 0 0;padding:13px 15px}
+.pop-learn .mode:first-of-type {border-color:#b4cfdf;background:#edf6fb;color:#123d5c}
+.pop-learn .module:last-child {border:2px solid #178576;background:#effbf7}
+.pop-learn .module:last-child .mode:first-of-type {color:#fff;background:#086a5c}
+.pop-learn .module:last-child .mode:first-of-type span {color:#eefffa}
+.pop-play {max-width:850px}
+.pop-play .text-play .answers h1 {font-size:clamp(20px,3vw,26px);line-height:1.32;margin:9px 0 15px}
+.pop-play .text-play .choice {align-items:center;min-height:60px;font-size:16px;line-height:1.34;font-weight:640;gap:10px}
+.pop-play .question-context,.pop-pause p {font-size:16px;line-height:1.5;color:#36586e}
+.pop-pause {margin-top:18px;border-top:1px solid #d5e5ee;padding-top:9px}
+.pop-pause .primary {margin-top:7px}
+.pop-play .explanation {font-size:16px;color:#203e51;font-weight:520;line-height:1.5;margin:6px 0}
+.pop-play .feedback {overflow-wrap:anywhere;min-height:0}
+.pop-play .source-note {font-size:13px}
+.pop-figure {margin:12px 0 16px;padding:12px 14px;border:1px solid #d7e5ef;background:#f2f8fc;border-radius:14px;color:#163d55}
+.pop-figure figcaption {font-weight:780;font-size:15px;text-align:center;padding:0 0 5px}
+.pop-figure svg {display:block;margin:auto;width:100%;height:auto;max-width:455px;max-height:270px;font-family:system-ui,sans-serif}
+.pop-figure small {display:block;color:#465f78;font-size:12px;line-height:1.35;text-align:center;margin:5px 0 0}
+.pop-figure table {font-size:16px;margin:6px auto 8px;border-collapse:collapse;width:100%;max-width:530px;font-variant-numeric:tabular-nums}
+.pop-figure td,.pop-figure th {padding:8px 9px;border-bottom:1px solid #d2e0eb;text-align:right;white-space:nowrap}
+.pop-figure thead th {color:#fff;background:#184464;font-weight:700}
+.pop-figure th:first-child {text-align:left}
+.pop-figure tbody tr:nth-child(odd) {background:#fff}
+@media (max-width:760px) {
+  .pop-learn .modules {grid-template-columns:1fr}
+  .pop-learn .module {max-width:none}
+  .pop-head {padding:18px}
+  .pop-head p {font-size:13px}
+  .pop-figure {padding:10px 6px}
+  .pop-play .text-play .choices {grid-template-columns:1fr}
+  .pop-play .text-play .choice {font-size:15.5px;min-height:51px;padding:10px}
+  .pop-figure table {font-size:clamp(12px,3.55vw,15px)}
+  .pop-figure td,.pop-figure th {padding:7px 4px}
+  .pop-figure th {white-space:normal;overflow-wrap:anywhere}
+  .pop-figure figcaption {font-size:14px}
+}
+@media (max-width:375px) {
+  .pop-figure td,.pop-figure th {padding:7px 2px;font-size:11.5px}
+  .pop-figure td {white-space:normal}
+}
