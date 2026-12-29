@@ -1,4 +1,4 @@
-# SchoolQuiz 1.7.0
+# SchoolQuiz Edu 1.7.1
 
 SchoolQuiz działa po polsku na Androidzie i w przeglądarce. Pytania, mapy i rysunki są dostępne offline. Gra nie wymaga konta.
 
@@ -70,13 +70,19 @@ Każdy z pięciu zestawów ma 20 pytań. Dotyczą budowy serca, przepływu krwi,
 
 Każde pytanie ma sześć odpowiedzi w losowej kolejności. Zakładka **Błędne odpowiedzi** po rundzie pokazuje wybór gracza, prawidłową odpowiedź, pierwotne litery i dostępne ilustracje. Można powtórzyć same pomyłki. Gra zapisuje do 100 podsumowań na zestaw i szczegóły błędów z 10 ostatnich rund w każdym zestawie. Wyniki testów mieszanych są liczone osobno.
 
-## Uruchamianie
+## Instalacja i aktualizacje Androida
 
-Testowa aplikacja **SchoolQuiz 1.7** ma osobny identyfikator `pl.schoolquiz.app.test17`. Można ją zainstalować obok [SchoolQuiz 1.6.0](public/archive/SchoolQuiz-v1.6.0.apk) (`pl.schoolquiz.app`). Obie instalacje przechowują profile i wyniki oddzielnie. Aby zachować wyniki z poprzedniej wersji, pozostaw ją na urządzeniu.
+W [wydaniach](https://github.com/xNadZzzZx/SchoolQuiz/releases) wybierz **SchoolQuiz Edu** i pobierz `SchoolQuiz.apk`. Pierwsze wydanie z podpisem właściciela to 1.7.1. Jeżeli widać tylko wydanie testowe, konfiguracja podpisu jeszcze trwa.
 
-Na Androidzie można pobrać [najnowszy testowy APK](https://github.com/xNadZzzZx/SchoolQuiz/releases/tag/latest-build). GitHub Actions publikuje wersję po testach, kompilacji i weryfikacji podpisu. Klucz testowy może się zmieniać. Jeżeli Android zgłosi konflikt podpisów, zachowaj zainstalowaną aplikację z jej danymi. Do regularnych aktualizacji potrzebny jest stały prywatny klucz podpisu.
+- **SchoolQuiz Edu** (`pl.schoolquiz.app.stable`) przechowuje własne profile. Kolejne wydania instaluj w Androidzie jako aktualizacje. Zachowuj ten sam identyfikator i klucz, zwiększaj `versionCode` i `versionName`.
+- **SchoolQuiz 1.7** (`pl.schoolquiz.app.test17`) oraz **SchoolQuiz 1.6.0** (`pl.schoolquiz.app`) pozostają osobnymi aplikacjami. Zostaw je na urządzeniu, aby zachować ich wyniki. Wyniki nie migrują między instalacjami. [Archiwum 1.7.0](public/SchoolQuiz-v1.7.0.apk) i [archiwum 1.6.0](public/archive/SchoolQuiz-v1.6.0.apk).
+- Na komputerze otwórz `docs/index.html` w przeglądarce, pozostawiając obok niego resztę katalogu `docs`. To samo źródło jest używane przez Android WebView.
 
-W przeglądarce otwórz plik `docs/index.html`, pozostawiając obok niego resztę katalogu `docs`. Ten sam katalog służy jako źródło plików dla Android WebView i GitHub Pages.
+### Podpis właściciela
+
+Magazyn PKCS12 z jednym wpisem `schoolquiz` i wspólnym hasłem do magazynu i klucza przechowuj poza repozytorium. Zachowaj zaszyfrowaną kopię zapasową oraz osobno hasło. Repozytorium jest publiczne. Nie dołączaj do niego prywatnego klucza, hasła ani zawartości Base64.
+
+W [sekretach GitHub Actions](https://github.com/xNadZzzZx/SchoolQuiz/settings/secrets/actions) zapisz `SCHOOLQUIZ_KEYSTORE_B64` (magazyn zakodowany w Base64) i `SCHOOLQUIZ_STORE_PASSWORD` (hasło). Po pierwszym ustawieniu uruchom [Android APK](https://github.com/xNadZzzZx/SchoolQuiz/actions/workflows/android.yml) na gałęzi `main`. Kolejne wydania powstają po zmianie wersji na `main`. Budowanie i podpisywanie odbywają się na oddzielnych maszynach. Pierwsza publikacja zapisuje publiczny odcisk certyfikatu SHA-256 w `public/stable-cert.sha256`. Kolejne publikacje wymagają jego zgodności. W razie rozbieżności przywróć oryginalny klucz z kopii zapasowej.
 
 ## Kod i testy
 

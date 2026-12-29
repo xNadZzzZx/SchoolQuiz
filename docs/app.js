@@ -80,7 +80,7 @@ function home(){
   frame(`<main class="home">${gradePicker()}
     <div class="school-hero"><h1>Wybierz przedmiot</h1><button id="profile-stats" class="secondary">Statystyki</button></div>
     <div class="subjects-grid">${cards}</div>${profilePanel()}
-    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz 1.7.0 · wersja testowa</p></main>`);
+    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz Edu 1.7.1</p></main>`);
   for(const grade of profiles.grades){
     el('grade-'+grade).onclick=()=>switchPlayer(profiles.forGrade(data,grade).id);
   }

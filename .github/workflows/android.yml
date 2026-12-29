@@ -5,19 +5,22 @@ on:
     paths-ignore:
       - 'public/**'
       - 'README.md'
+      - 'signing/**'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: schoolquiz-android-main
-  cancel-in-progress: true
+  cancel-in-progress: false
+
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -30,88 +33,143 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
           log-accepted-android-sdk-licenses: false
-      - name: Reuse existing verified APK for release-label migration
-        id: reuse
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          echo "reuse=false" >> "$GITHUB_OUTPUT"
-          # Only the one known successful v1.3.0 publication can be reused
-          # for this metadata-only change. Later builds compile normally.
-          if [ "$BEFORE" = "e3b612f59b7731ceb3420375383bdf544051e039" ] && [ -f public/SchoolQuiz.apk ] && git diff --quiet "$BEFORE" "$GITHUB_SHA" -- app docs scripts build.gradle settings.gradle; then
-            badging=$("${ANDROID_HOME}/build-tools/35.0.0/aapt" dump badging public/SchoolQuiz.apk)
-            if grep -Fq "versionName='1.3.0'" <<< "$badging" && grep -Fq "versionCode='4'" <<< "$badging" && "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify public/SchoolQuiz.apk; then
-              mkdir -p app/build/outputs/apk/debug
-              cp public/SchoolQuiz.apk app/build/outputs/apk/debug/app-debug.apk
-              echo "reuse=true" >> "$GITHUB_OUTPUT"
-            fi
-          fi
       - uses: gradle/actions/setup-gradle@v4
-        if: steps.reuse.outputs.reuse != 'true'
         with:
           gradle-version: '8.9'
-      - run: gradle --no-daemon :app:assembleDebug
-        if: steps.reuse.outputs.reuse != 'true'
-      - name: Verify APK and read version from Android package
-        id: version
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK=app/build/outputs/apk/debug/app-debug.apk
-          "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          badging=$("${ANDROID_HOME}/build-tools/35.0.0/aapt" dump badging "$APK")
-          version=$(sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" <<< "$badging")
-          code=$(sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" <<< "$badging")
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          [[ "$code" =~ ^[0-9]+$ ]]
-          echo "name=$version" >> "$GITHUB_OUTPUT"
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "SchoolQuiz v$version (versionCode $code)" >> "$GITHUB_STEP_SUMMARY"
+      - run: gradle --no-daemon :app:assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: SchoolQuiz-v${{ steps.version.outputs.name }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: unsigned-for-signing
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
-      - name: Publish latest APK with version
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.name }}
-          VERSION_CODE: ${{ steps.version.outputs.code }}
-          REUSED: ${{ steps.reuse.outputs.reuse }}
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.repository == 'xNadZzzZx/SchoolQuiz'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-for-signing
+          path: ${{ runner.temp }}/input
+      - name: Check release identity and tools
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public
-          versioned="SchoolQuiz-v$VERSION.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk public/SchoolQuiz.apk
-          cp public/SchoolQuiz.apk "public/$versioned"
-          find public -maxdepth 1 -type f -name 'SchoolQuiz-v*.apk' ! -name "$versioned" -delete
-          SOURCE_COMMIT="$GITHUB_SHA"
-          if [ "$REUSED" = true ]; then
-            SOURCE_COMMIT="937f9a263b8b7f20b24b21643157291904c25026"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$tools/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
           fi
-          export SOURCE_COMMIT
-          node -e 'const fs=require("fs"); const e=process.env; fs.writeFileSync("public/version.json",JSON.stringify({version:e.VERSION,versionCode:Number(e.VERSION_CODE),apk:"SchoolQuiz-v"+e.VERSION+".apk",sourceCommit:e.SOURCE_COMMIT,publishedAt:new Date().toISOString()},null,2)+"\n")'
-          printf 'SchoolQuiz **v%s** – Android\n\n- Instalator: `%s`\n- Android versionCode: %s\n- Kod źródłowy APK: %s\n- Kompilacja: zweryfikowany APK testowy\n\nStały link: `SchoolQuiz.apk`\n' "$VERSION" "$versioned" "$VERSION_CODE" "$SOURCE_COMMIT" > "$RUNNER_TEMP/schoolquiz-release.md"
-          if gh release view latest-build >/dev/null 2>&1; then
-            gh release upload latest-build "public/$versioned" public/SchoolQuiz.apk public/version.json --clobber
-            git tag -f latest-build "$SOURCE_COMMIT"
-            git push origin +refs/tags/latest-build:refs/tags/latest-build
-            gh release edit latest-build --title "SchoolQuiz v$VERSION - Android" --notes-file "$RUNNER_TEMP/schoolquiz-release.md" --latest
-            while IFS= read -r asset; do
-              case "$asset" in
-                SchoolQuiz-v*.apk) if [ "$asset" != "$versioned" ]; then gh release delete-asset latest-build "$asset" --yes; fi ;;
-              esac
-            done < <(gh release view latest-build --json assets --jq '.assets[].name')
+          apk="$RUNNER_TEMP/input/app-release-unsigned.apk"
+          "$tools/zipalign" -f -p 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+          badging=$("$tools/aapt" dump badging "$RUNNER_TEMP/aligned.apk")
+          grep -q "^package: name='pl.schoolquiz.app.stable' " <<< "$badging"
+          if grep -q '^application-debuggable' <<< "$badging"; then
+            echo "::error::Release must not be debuggable."
+            exit 1
+          fi
+          version=$(sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" <<< "$badging")
+          code=$(sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" <<< "$badging")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[1-9][0-9]*$ ]]
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "SchoolQuiz Edu $version · pl.schoolquiz.app.stable ($code)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Sign release or check unsigned build without publishing
+        id: sign
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.SCHOOLQUIZ_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.SCHOOLQUIZ_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ -z "${KEYSTORE_B64:-}" && -z "${STORE_PASSWORD:-}" && "$GITHUB_EVENT_NAME" == push && ! -f public/stable-cert.sha256 ]]; then
+            echo "::notice::Build checked. Set both SchoolQuiz signing secrets and run Android APK manually."
+            echo "Test kompilacji zakończony. Brak stałego podpisu, bez publikacji." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ -z "${KEYSTORE_B64:-}" || -z "${STORE_PASSWORD:-}" ]]; then
+            echo "::error::Configure SCHOOLQUIZ_KEYSTORE_B64 and SCHOOLQUIZ_STORE_PASSWORD."
+            exit 1
+          fi
+          store=$(mktemp "$RUNNER_TEMP/schoolquiz.XXXXXXXX")
+          trap 'rm -f -- "$store"' EXIT
+          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n' | base64 --decode > "$store"
+          unset KEYSTORE_B64
+          "$tools/apksigner" sign --ks "$store" --ks-type PKCS12 --ks-key-alias schoolquiz \
+            --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD --v4-signing-enabled false \
+            --out "$RUNNER_TEMP/SchoolQuiz.apk" "$RUNNER_TEMP/aligned.apk"
+          unset STORE_PASSWORD
+          rm -f -- "$store"
+          certs=$("$tools/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/SchoolQuiz.apk")
+          fingerprint=$(awk '/^Signer #1 certificate SHA-256 digest:/ {print tolower($NF)}' <<< "$certs")
+          [[ "$fingerprint" =~ ^[0-9a-f]{64}$ ]]
+          if [[ -f public/stable-cert.sha256 ]]; then
+            if [[ "$fingerprint" != "$(cat public/stable-cert.sha256)" ]]; then
+              echo "::error::Signing certificate changed. Restore the original SchoolQuiz key."
+              exit 1
+            fi
+          elif grep -q 'certificateSha256' public/version.json; then
+            echo "::error::Missing pinned certificate. Restore public/stable-cert.sha256."
+            exit 1
+          fi
+          printf '%s\n' "$fingerprint" > "$RUNNER_TEMP/fingerprint"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - name: Publish verified SchoolQuiz Edu
+        if: steps.sign.outputs.signed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "::error::Newer main detected. Run again from the current main."
+            exit 1
+          fi
+          prev=$(jq -er '.versionCode' public/version.json)
+          [[ "$prev" =~ ^[1-9][0-9]*$ ]]
+          tag="v$VERSION"
+          apk="SchoolQuiz-v$VERSION.apk"
+          if [[ "$VERSION_CODE" -le "$prev" ]]; then
+            if [[ "$VERSION_CODE" != "$prev" || "$VERSION" != "$(jq -r '.version' public/version.json)" ]] || ! cmp -s public/stable-cert.sha256 "$RUNNER_TEMP/fingerprint"; then
+              echo "::error::Increase the versionCode."
+              exit 1
+            fi
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "Release $tag already exists. Increase versionCode and versionName for a new build." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            # Resume the same release if the previous upload was interrupted.
+            cmp public/SchoolQuiz.apk "public/$apk"
+            [[ "$(sha256sum public/SchoolQuiz.apk | cut -d' ' -f1)" == "$(jq -r .sha256 public/version.json)" ]]
+            source_commit=$(jq -er '.sourceCommit' public/version.json)
           else
-            gh release create latest-build "public/$versioned" public/SchoolQuiz.apk public/version.json --target "$SOURCE_COMMIT" --title "SchoolQuiz v$VERSION - Android" --notes-file "$RUNNER_TEMP/schoolquiz-release.md" --latest
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- public/
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish SchoolQuiz v$VERSION APK [skip ci]"
-            git pull --rebase origin main
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "::error::This version name has already been published."
+              exit 1
+            fi
+            source_commit="$GITHUB_SHA"
+            install -m 644 "$RUNNER_TEMP/SchoolQuiz.apk" public/SchoolQuiz.apk
+            cp public/SchoolQuiz.apk "public/$apk"
+            cp "$RUNNER_TEMP/fingerprint" public/stable-cert.sha256
+            jq -n --arg version "$VERSION" --argjson versionCode "$VERSION_CODE" \
+              --arg apk "$apk" --arg sourceCommit "$source_commit" \
+              --arg sha256 "$(sha256sum public/SchoolQuiz.apk | cut -d' ' -f1)" \
+              --arg certificateSha256 "$(cat public/stable-cert.sha256)" \
+              '{version:$version,versionCode:$versionCode,apk:$apk,sourceCommit:$sourceCommit,applicationId:"pl.schoolquiz.app.stable",certificateSha256:$certificateSha256,sha256:$sha256,publishedAt:(now|todateiso8601)}' > public/version.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/SchoolQuiz.apk "public/$apk" public/version.json public/stable-cert.sha256
+            git commit -m "Publish signed SchoolQuiz Edu $VERSION [skip ci]"
             git push origin HEAD:main
           fi
+          gh release create "$tag" public/SchoolQuiz.apk "public/$apk" public/version.json \
+            --target "$source_commit" --latest --title "SchoolQuiz Edu $VERSION" \
+            --notes "Android • stały podpis. Pierwsza instalacja obok testowych 1.6.0 i 1.7.0. Kolejne wydania Edu instaluj jako aktualizacje."
+          echo "Wydanie [$tag](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag)" >> "$GITHUB_STEP_SUMMARY"
