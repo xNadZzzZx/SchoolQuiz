@@ -17,12 +17,15 @@ const blood='biology-blood';
 const circulation='biology-circulation';
 const health='biology-health';
 const biologyLessons={
+  ...Object.fromEntries(['lymph','immunity','disorders'].map(id=>['biology-'+id,{
+    lesson:window.DefenceLesson.create(id),setting:id+'Recall',input:id+'-recall'
+  }])),
   [health]:{lesson:window.HealthLesson,setting:'healthRecall',input:'health-recall'},
   [circulation]:{lesson:window.CirculationLesson,setting:'circulationRecall',input:'circulation-recall'},
   [heart]:{lesson:window.HeartLesson,setting:'heartRecall',input:'heart-recall'},
   [blood]:{lesson:window.BloodLesson,setting:'bloodRecall',input:'blood-recall'}
 };
-const picture=q=>q?.healthFigure?window.HealthLesson.figure(q.healthFigure):q?.circulationFigure?window.CirculationLesson.figure(q.circulationFigure):q?.bloodFigure?window.BloodLesson.figure(q.bloodFigure):q?.heartFigure?window.HeartLesson.figure(q.heartFigure):q?.popFigure?window.PopulationFigure(q.popFigure):q?.draw?window.MathPicture(q.draw):'';
+const picture=q=>q?.defenceFigure?window.DefenceLesson.figure(q.defenceFigure):q?.healthFigure?window.HealthLesson.figure(q.healthFigure):q?.circulationFigure?window.CirculationLesson.figure(q.circulationFigure):q?.bloodFigure?window.BloodLesson.figure(q.bloodFigure):q?.heartFigure?window.HeartLesson.figure(q.heartFigure):q?.popFigure?window.PopulationFigure(q.popFigure):q?.draw?window.MathPicture(q.draw):'';
 let s=null,storageOK=profiles.save(storage,data),activeSubject=null,activeTopic=null;
 let modules=[],subjects=[];
 function progress(m,create=true){return profiles.progress(data,m.id,create)}
@@ -42,14 +45,18 @@ function frame(html,back=false){
 }
 function stats(a,b,c){return '<div class="stats">'+[a,b,c].map(x=>'<div class="stat"><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small></div>').join('')+'</div>'}
 function sourceText(m,q){
+  if(q?.reference)return 'Uzupełnienie · '+q.reference;
   const src=sourceOf(m,q);
   const label=m.grade===3?'Zeszyt ćwiczeń':'Podręcznik';
   return src.pages?label+', str. '+src.pages+(src.book?' · '+src.book:''):src.book;
 }
 function modes(m,p){
-  const mix=m.id==='math3-mix', mock=m.id==='pop-mix'||m.id==='heart-mix'||m.id==='blood-mix'||m.id==='circulation-mix'||m.id==='health-mix';
+  const mix=m.id==='math3-mix', mock=m.balancedQuiz||m.id==='pop-mix'||m.id==='heart-mix'||m.id==='blood-mix'||m.id==='circulation-mix'||m.id==='health-mix';
   const mode=(id,title,sub,disabled=false)=>`<button class="mode" data-m="${esc(m.id)}" data-mode="${id}" ${disabled?'disabled':''}>
     <strong>${title}</strong><span>${sub}</span></button>`;
+  if(m.id==='bio4-review')return mode('short','7 pytań','Po jednym z każdego tematu')+
+    mode('quick','21 pytań','Po trzy z każdego tematu')+mode('all','35 pytań','Po pięć z każdego tematu')+
+    mode('missed','Powtórka błędów',p.missed.length?'Do utrwalenia · '+p.missed.length:'Brak błędów do powtórki',!p.missed.length);
   return mode('quick',mock?'Próbny sprawdzian':mix?'12 pytań':younger()?'Rozgrzewka':'Szybka gra',mock?'20 pytań · po 4 z każdej części':mix?'Po jednym z każdego tematu':(younger()?5:15)+' losowych pytań')+
     mode('all',mock?'Wszystkie pytania':mix?'24 pytania':'Pełny test',mix?'Po dwa z każdego tematu':questions(m).length+' pytań w losowej kolejności')+
     mode('missed','Powtórka błędów',p.missed.length?'Do utrwalenia · '+p.missed.length:'Brak błędów do powtórki',!p.missed.length);
@@ -89,7 +96,7 @@ function home(){
   frame(`<main class="home">${gradePicker()}
     <div class="school-hero"><h1>Wybierz przedmiot</h1><button id="profile-stats" class="secondary">Statystyki</button></div>
     <div class="subjects-grid">${cards}</div>${profilePanel()}
-    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz Edu 1.7.4</p></main>`);
+    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz Edu 1.7.5</p></main>`);
   for(const grade of profiles.grades){
     el('grade-'+grade).onclick=()=>switchPlayer(profiles.forGrade(data,grade).id);
   }
@@ -162,9 +169,9 @@ function topicReference(t){
 function openSubject(id){
   const sub=subjects.find(x=>x.id===id);if(!sub){home();return;}
   s=null;activeSubject=id;activeTopic=null;
-  const list=topicsFor(modules,id);
+  const list=topicsFor(modules,id).sort((a,b)=>Number(!!b.isReview)-Number(!!a.isReview));
   if(younger()&&id==='math')openMath(sub,list);
-  else frame('<main><button id="all-subjects" class="secondary subject-back">‹ Wszystkie przedmioty</button><div class="hero subject-hero"><span class="subject-icon subject-'+esc(sub.color)+'">'+esc(sub.icon)+'</span><div><span class="tag">Klasa '+player().grade+' · Tyczyn</span><h1>'+esc(sub.name)+'</h1><p>Wybierz temat.</p></div></div>'+(list.length?'<div class="topic-list">'+list.map(t=>{const quizzes=topicModules(modules,t.id);return '<button class="topic-card" data-topic="'+esc(t.id)+'"><div class="topic-content"><span class="tag">'+(t.number?'Temat '+esc(t.number):'Materiały')+(t.unit?' · '+esc(t.unit):'')+'</span><h2>'+esc(t.title)+'</h2>'+topicReference(t)+'<span class="topic-count">'+primaryCount(quizzes)+' pytań · '+quizzes.length+' zestawów quizów</span></div><span class="subject-arrow" aria-hidden="true">›</span></button>';}).join('')+'</div>':'<section class="card empty-subject"><h2>W przygotowaniu</h2><p>W tym przedmiocie nie ma jeszcze pytań. Nowe rozdziały pojawią się po dodaniu materiałów.</p></section>')+'</main>',true);
+  else frame('<main><button id="all-subjects" class="secondary subject-back">‹ Wszystkie przedmioty</button><div class="hero subject-hero"><span class="subject-icon subject-'+esc(sub.color)+'">'+esc(sub.icon)+'</span><div><span class="tag">Klasa '+player().grade+' · Tyczyn</span><h1>'+esc(sub.name)+'</h1><p>Wybierz temat.</p></div></div>'+(list.length?'<div class="topic-list">'+list.map(t=>{const quizzes=topicModules(modules,t.id);return '<button class="topic-card" data-topic="'+esc(t.id)+'"><div class="topic-content"><span class="tag">'+(t.number?'Temat '+esc(t.number):t.isReview?'Dział IV':'Materiały')+(t.unit?' · '+esc(t.unit):'')+'</span><h2>'+esc(t.title)+'</h2>'+topicReference(t)+'<span class="topic-count">'+(t.isReview?'7, 21 lub 35 pytań · bez obliczeń':primaryCount(quizzes)+' pytań · '+quizzes.length+' zestawów quizów')+'</span></div><span class="subject-arrow" aria-hidden="true">›</span></button>';}).join('')+'</div>':'<section class="card empty-subject"><h2>W przygotowaniu</h2><p>W tym przedmiocie nie ma jeszcze pytań. Nowe rozdziały pojawią się po dodaniu materiałów.</p></section>')+'</main>',true);
   el('back').onclick=home;el('all-subjects').onclick=home;
   root.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>openTopic(id,b.dataset.topic));
 }
@@ -190,6 +197,8 @@ function openTopic(subjectId,topicId){
   const list=topicModules(modules,topicId);
   if(younger()&&subjectId==='math'){
     frame('<main class="math-start"><nav class="topic-breadcrumb"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Matematyka</button></nav>'+list.map(chapterCard).join('')+'</main>',true);
+  }else if(t.isReview){
+    frame('<main class="pop-learn heart-learn"><nav class="topic-breadcrumb"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Biologia</button></nav><section class="pop-head"><span>DZIAŁ IV · TEMATY 1–7</span><h1>Układ krążenia</h1><p>Krew, serce, naczynia, limfa i odporność</p></section><div class="modules">'+list.map(chapterCard).join('')+'</div></main>',true);
   }else if(biologyLessons[topicId]){
     const {lesson,setting,input}=biologyLessons[topicId];
     frame(`<main class="pop-learn heart-learn">
@@ -242,7 +251,7 @@ function profileStats(){
   s=null;activeSubject=null;activeTopic=null;const records=modules.map(m=>({m,p:progress(m,false)})),sum=records.reduce((a,{p})=>{const t=profiles.totals(p);a.right+=t.right;a.wrong+=t.wrong;a.rounds+=p.rounds;return a;},{right:0,wrong:0,rounds:0});
   const answered=sum.right+sum.wrong,accuracy=answered?Math.round(sum.right*100/answered)+'%':'—';
   const history=records.flatMap(({m,p})=>p.history.map(r=>({...r,title:m.title,moduleId:m.id}))).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,20);
-  const recent=history.length?history.map((r,i)=>'<div class="history-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(new Date(r.date).toLocaleString('pl-PL'))+' · '+esc(({all:'Pełny test',quick:'Szybka gra',short:'5 pytań na start',missed:'Powtórka'})[r.mode]||'Test')+'</small></div><div class="history-score"><strong>'+esc(r.correct)+'/'+esc(r.total)+' · '+esc(r.percent)+'%</strong>'+(Array.isArray(r.mistakes)?'<button id="history-review-'+i+'" class="history-review">Błędne odpowiedzi ('+r.mistakes.length+')</button>':'')+'</div></div>').join(''):'<p>Brak zapisanych rund. Rozpocznij test!</p>';
+  const recent=history.length?history.map((r,i)=>'<div class="history-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(new Date(r.date).toLocaleString('pl-PL'))+' · '+esc(r.moduleId==='bio4-review'&&r.mode!=='missed'?'Sprawdzian działowy':({all:'Pełny test',quick:'Szybka gra',short:'5 pytań na start',missed:'Powtórka'})[r.mode]||'Test')+'</small></div><div class="history-score"><strong>'+esc(r.correct)+'/'+esc(r.total)+' · '+esc(r.percent)+'%</strong>'+(Array.isArray(r.mistakes)?'<button id="history-review-'+i+'" class="history-review">Błędne odpowiedzi ('+r.mistakes.length+')</button>':'')+'</div></div>').join(''):'<p>Brak zapisanych rund. Rozpocznij test!</p>';
   frame('<main><section class="card profile-page"><span class="tag">Postępy gracza</span><h1>'+esc(player().name)+'</h1>'+stats([sum.rounds,'Ukończone rundy'],[answered,'Odpowiedzi'],[accuracy,'Skuteczność'])+'<p>Poprawne: '+sum.right+' · Błędne: '+sum.wrong+'. Ćwiczenia w testach mieszanych są liczone jako osobne próby.</p><h2 class="stats-heading">Wyniki według rozdziałów</h2>'+records.map(({m,p})=>{const t=profiles.totals(p),known=questions(m).filter(q=>p.attempts[q.id]?.right>0).length;return '<div class="chapter-stat"><strong>'+esc(m.title)+'</strong><small>'+known+'/'+questions(m).length+' zaliczonych · '+p.rounds+' rund · '+p.missed.length+' do powtórki</small><small>Rekord: '+p.best+'% · Skuteczność: '+(t.accuracy===null?'—':t.accuracy+'%')+' · Najlepsza seria: '+p.bestStreak+'</small></div>'}).join('')+'<h2 class="stats-heading">Ostatnie rundy</h2>'+recent+'<button id="home" class="secondary">Wróć do menu</button></section></main>',true);
   el('home').onclick=home;
   history.forEach((r,i)=>{const b=el('history-review-'+i);if(b)b.onclick=()=>reviewHistory(modules.find(m=>m.id===r.moduleId),r);});
@@ -267,7 +276,7 @@ function question(){
   const recall=((activeTopic===population&&player().populationRecall)||(biologyLessons[activeTopic]&&player()[biologyLessons[activeTopic].setting]))&&!s.revealed&&!done;
   const long=younger()&&s.choices.some(c=>c.name.length>10);
   const panel=recall?`<div class="pop-pause">
-      <p>${(activeTopic===blood||activeTopic===circulation||activeTopic===health)?'Odpowiedz własnymi słowami. Potem porównaj swoją odpowiedź z podanymi.':'Spróbuj odpowiedzieć własnymi słowami lub zapisz obliczenia.'}</p>
+      <p>${(biologyLessons[activeTopic]&&activeTopic!==heart)?'Odpowiedz własnymi słowami. Potem porównaj swoją odpowiedź z podanymi.':'Spróbuj odpowiedzieć własnymi słowami lub zapisz obliczenia.'}</p>
       <button id="show-options" class="primary">Pokaż odpowiedzi A–F</button>
     </div>`:`<div class="choices${long?' longer':''}">${s.choices.map((c,i)=>{
       const state=done?(c.id===q.id?' correct':c.id===s.selected?' wrong':' dim'):'';
@@ -275,7 +284,7 @@ function question(){
     }).join('')}</div>
     <div aria-live="polite" class="feedback ${done?(ok?'good':'bad'):''}">${feedback}${done&&q.explanation?'<div class="explanation">'+esc(q.explanation)+'</div>':''}${source}</div>
     <button id="next" class="primary" ${done?'':'disabled'}>${s.pos+1===s.deck.length?'Zobacz wynik':'Następne pytanie'} ›</button>`;
-  frame(`<main${activeTopic===population?' class="pop-play"':biologyLessons[activeTopic]?' class="pop-play heart-play"':''}>
+  frame(`<main${activeTopic===population?' class="pop-play"':activeSubject==='biology'?' class="pop-play heart-play"':''}>
     <div class="status"><span>Pytanie ${s.pos+1} z ${s.deck.length}</span><span>✓ ${s.correct} pkt · Seria: ${s.streak}</span></div>
     <div class="track"><div style="width:${100*(s.pos+(done?1:0))/s.deck.length}%"></div></div>
     <div class="play${showMap?'':' text-play'}">${mapPanel}<section class="card answers">
@@ -292,7 +301,7 @@ function question(){
   el('next').onclick=()=>{if(s.selected===null)return;if(s.pos+1===s.deck.length)finish();else{s.pos++;prepare()}};
 }
 function answer(id){if(s.selected!==null||!s.choices.some(c=>c.id===id))return;const q=s.deck[s.pos],p=progress(s.m),a=p.attempts[q.id]||{right:0,wrong:0};s.selected=id;if(id===q.id){s.correct++;s.streak++;s.bestStreak=Math.max(s.streak,s.bestStreak);a.right++;p.missed=p.missed.filter(x=>x!==q.id)}else{s.streak=0;s.wrong.push(q.id);s.mistakes.push({qId:q.id,number:s.pos+1,chosen:s.choices.find(c=>c.id===id).name,correct:q.name,chosenLetter:'ABCDEF'[s.choices.findIndex(c=>c.id===id)],correctLetter:'ABCDEF'[s.choices.findIndex(c=>c.id===q.id)],zoom:s.zoom});a.wrong++;if(!p.missed.includes(q.id))p.missed.push(q.id)}p.attempts[q.id]=a;store();question();
-  if(younger()||activeTopic===population||biologyLessons[activeTopic])el('next').scrollIntoView?.({block:'nearest'});
+  if(younger()||activeTopic===population||activeSubject==='biology')el('next').scrollIntoView?.({block:'nearest'});
 }
 function mistakeCards(module,mistakes){
   if(!mistakes.length)return '<p class="review-empty">Brawo! Wszystkie odpowiedzi były poprawne.</p>';

@@ -1,4 +1,4 @@
-# SchoolQuiz Edu 1.7.4
+# SchoolQuiz Edu 1.7.5
 
 SchoolQuiz działa po polsku na Androidzie i w przeglądarce. Pytania, mapy i rysunki są dostępne offline. Gra nie wymaga konta.
 
@@ -87,6 +87,27 @@ Rozdział IV „Układ krążenia”, strony 96–100. Sekcja **Co musisz umieć
 Temat zawiera 100 pytań bez obliczeń, w tym 33 z rysunkiem lub tabelą. Pięć części obejmuje profilaktykę, choroby tętnic, anemię i białaczkę, krwawienia oraz badania krwi. Na początek wybierz 5 pytań lub próbny sprawdzian z 20 pytaniami. Możesz przejść pełny zestaw i powtórzyć błędy.
 
 Uzupełnienia do podręcznika obejmują [pierwszą pomoc przy krwawieniu z nosa (NHS)](https://www.nhs.uk/conditions/nosebleed/), [drobne otarcia (NHS)](https://www.nhs.uk/conditions/cuts-and-grazes/), [hematokryt](https://medlineplus.gov/lab-tests/hematocrit-test/) i [OB (MedlinePlus)](https://medlineplus.gov/lab-tests/erythrocyte-sedimentation-rate-esr/). Aplikacja działa offline i nie zbiera danych medycznych.
+
+### Temat 5. Układ limfatyczny
+
+Strony 101–102. Prześledź drogę płynu od osocza do chłonki i jego powrót do żyły. Połącz nazwy narządów z miejscami na sylwetce i sprawdź, w jaki sposób działają mięśnie oraz zastawki. Pytanie o trzeci migdał uzupełnia ćwiczenie 3 na s. 102.
+
+### Temat 6. Budowa i funkcjonowanie układu odpornościowego
+
+Strony 103–107. Trzy linie obrony, zadania leukocytów, swoistość i pamięć. Przećwicz rozróżnianie odporności czynnej i biernej w ośmiu sytuacjach. Porównaj działanie szczepionki i surowicy.
+
+### Temat 7. Zaburzenia funkcjonowania układu odpornościowego
+
+Strony 108–110. Alergie, astma, zagrożenia związane z anafilaksją, interpretacja przykładowego kalendarza pylenia oraz zgodność tkanek przy przeszczepieniu. Ostatnia część o HIV i AIDS stanowi osobne uzupełnienie według WHO. Schematy i przykładowe dane służą do nauki.
+
+Każdy z trzech tematów ma powtórkę, interaktywne ćwiczenie z podpowiedziami i pięć zestawów po 20 pytań bez obliczeń. Tryby mieszane pozwalają rozwiązać 5, 20 albo 100 pytań z danego tematu. W dziale jest łącznie 700 pytań. **Sprawdzian z całego działu** losuje 7, 21 lub 35 pytań bez zadań rachunkowych, po równo z każdego tematu. Błędy można przećwiczyć ponownie.
+
+Materiały uzupełniające do nauki
+
+- [MedlinePlus · Migdałek gardłowy](https://medlineplus.gov/adenoids.html) i [odrzucanie przeszczepu](https://medlineplus.gov/ency/article/000815.htm)
+- [CDC · Odporność czynna i bierna](https://www.cdc.gov/vaccines/basics/immunity-types.html) i [GIS · Szczepionki i odporność populacyjna](https://www.gov.pl/web/gis/szczepienia-ochronne-zalecane-seniorom)
+- [NHS · Anafilaksja](https://www.nhs.uk/conditions/anaphylaxis/) i [Pacjent.gov.pl · Numery alarmowe](https://pacjent.gov.pl/pogotowie-i-numer-alarmowy)
+- [WHO · HIV and AIDS](https://www.who.int/news-room/fact-sheets/detail/hiv-aids)
 
 ## Powtórki i statystyki
 

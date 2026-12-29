@@ -16,6 +16,8 @@ await import('../docs/modules/circulation.js');
 await import('../docs/circulation-figures.js');
 await import('../docs/modules/health.js');
 await import('../docs/health-figures.js');
+await import('../docs/modules/defence.js');
+await import('../docs/defence-figures.js');
 await import('../docs/quiz-core.js');
 await import('../docs/profiles.js');
 await import('../docs/subjects.js');
@@ -106,7 +108,7 @@ memory.clear();
 await import('../docs/app.js');
 assert.ok(html.includes('Wybierz przedmiot'));
 assert.ok(html.includes('Matematyka')&&html.includes('Fizyka')&&html.includes('Chemia'));
-assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),647);
+assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),947);
 buttons.get('subject:math').onclick();
 assert.ok(html.includes('W przygotowaniu'));
 assert.ok(!html.includes('data-mode='));
@@ -229,9 +231,9 @@ const math=registry.forGrade(window.QUIZ_MODULES,3);
 const units=math.filter(m=>!m.isAggregate),review=math.find(m=>m.id==='math3-mix');
 const bank=units.flatMap(m=>m.questions);
 assert.equal(units.length,12);
-assert.equal(grade7.length,36);
+assert.equal(grade7.length,55);
 assert.equal(registry.primaryCount(math),240);
-assert.equal(registry.primaryCount(window.QUIZ_MODULES),887);
+assert.equal(registry.primaryCount(window.QUIZ_MODULES),1187);
 assert.deepEqual(registry.chapters(math,'math'),math);
 assert.equal(registry.topicsFor(grade7,'math').length,0);
 assert.equal(new Set(bank.map(q=>JSON.stringify([q.prompt,q.draw]))).size,240);
@@ -407,7 +409,7 @@ function playLesson(lesson,picture,count,recall,miss){
     const q=lesson.find(q=>html.includes('<h1>'+eHTML(q.prompt)+'</h1>'));
     assert.ok(q&&!visited.has(q.id));
     visited.add(q.id);
-    assert.equal(html.includes('class="pop-figure"'),!!q[picture]);
+    assert.equal(html.includes('class="pop-figure"'),(picture==='any'?Object.keys(q).some(k=>k.endsWith('Figure')&&q[k]):!!q[picture]));
     if(recall){
       assert.ok(!buttons.has('answer:0')&&!buttons.has('next'));
       assert.ok(!html.includes('class="explanation"'));
@@ -418,7 +420,7 @@ function playLesson(lesson,picture,count,recall,miss){
     const correct=choices.indexOf(eHTML(q.name));
     assert.notEqual(correct,-1,q.id);
     click('answer:'+(miss?(correct+1)%6:correct));
-    assert.ok(html.includes(eHTML(q.explanation))&&html.includes('Podręcznik, str. '+q.sourcePage));
+    assert.ok(html.includes(eHTML(q.explanation))&&html.includes(q.reference?'Uzupełnienie · '+q.reference:'Podręcznik, str. '+q.sourcePage));
     assert.equal(html.includes('class="choice wrong"'),miss);
     click('next');
   }
@@ -504,7 +506,7 @@ assert.equal(resultFor('pulse-read'),'72');
 assert.equal(resultFor('flow-connect'),'5 → 1 → 2 → 6');
 assert.equal(resultFor('flow-connect2'),'7 → 3 → 4 → 8');
 click('grade-7');
-assert.ok(html.includes('400 pytań')&&html.includes('247 pytań'));
+assert.ok(html.includes('700 pytań')&&html.includes('247 pytań'));
 click('subject:biology');
 assert.ok(html.includes('Budowa i działanie serca')&&html.includes('Strony 92–95'));
 click('topic:'+heartTopic);
@@ -604,8 +606,8 @@ for(let trial=0;trial<100;trial++){
   for(const m of bloodParts)assert.equal(sample.filter(q=>q.sourceId===m.id).length,4);
 }
 
-assert.deepEqual(registry.topicsFor(grade7,'biology').map(t=>t.number),[1,2,3,4]);
-assert.equal(registry.primaryCount(registry.chapters(grade7,'biology')),400);
+assert.deepEqual(registry.topicsFor(grade7,'biology').filter(t=>!t.isReview).map(t=>t.number),[1,2,3,4,5,6,7]);
+assert.equal(registry.primaryCount(registry.chapters(grade7,'biology')),700);
 assert.ok(!bloodBank.some(q=>/oblicz|wylicz/i.test(q.prompt)));
 const answerFor=id=>bloodBank.find(q=>q.id==='blood-'+id).name;
 assert.equal(answerFor('clot-order'),'C → A → B');
@@ -955,4 +957,108 @@ click('grade-3');
 assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
 assert.ok(!html.includes('Higiena i choroby układu krwionośnego'));
 console.log('Passed: 100 health questions, 33 visual exercises, 12 lab examples with retry and restart, 5/20/100 questions and preserved history.');
+}
+
+// Chapter IV, topics 5–7. Exercise each question, retry and interactive drill.
+const biologyChapters=registry.chapters(grade7,'biology');
+const biologyBank=biologyChapters.filter(m=>!m.isAggregate).flatMap(questions);
+assert.equal(new Set(biologyBank.map(q=>q.id)).size,700);
+assert.equal(new Set(biologyBank.map(q=>q.prompt)).size,700);
+for (const [prefix,count,answers] of [
+  ['lymph',35,['Naczynie krwionośne włosowate','Przestrzeń między komórkami','Naczynie chłonne włosowate','Węzeł chłonny','Przewód limfatyczny','Duża żyła','Węzeł chłonny','Przestrzeń między komórkami']],
+  ['immunity',28,['Czynna naturalna','Bierna naturalna','Bierna sztuczna','Czynna sztuczna','Bierna naturalna','Czynna sztuczna','Czynna naturalna','Bierna sztuczna']],
+  ['disorders',31,['Alergia wziewna','Odrzucenie przeszczepu','Alergia kontaktowa','Alergia pokarmowa','Niedobór odporności','Alergia wziewna','Alergia kontaktowa','Odrzucenie przeszczepu']]
+]){
+  const topic='biology-'+prefix, chapters=registry.topicModules(grade7,topic);
+  const parts=chapters.filter(m=>!m.isAggregate),mock=chapters.find(m=>m.id===prefix+'-mix');
+  const bank=parts.flatMap(questions);
+  assert.equal(bank.length,100);
+  assert.equal(parts.length,5);
+  assert.equal(bank.filter(q=>q.defenceFigure).length,count);
+  assert.deepEqual(new Set(bank.map(q=>q.id)),new Set(mock.questions.map(q=>q.id)));
+  for(const q of mock.questions){
+    assert.ok(q.sourcePage||q.reference);
+    assert.ok(parts.includes(sourceModule(mock,q)));
+    assert.doesNotMatch(q.prompt,/oblicz|wylicz/i);
+    assert.equal(q.wrongOptions.length,5);
+    if(q.defenceFigure){
+      const f=window.DefenceLesson.figure(q.defenceFigure);
+      assert.match(f,/<table>|role="img"/);
+      assert.doesNotMatch(f,/NaN|undefined|<script/);
+    }
+  }
+  for(const [mode,n] of [['short',1],['quick',4],['all',20]]){
+    const deck=window.QuizCore.round(mock,mode);
+    for(const m of parts)assert.equal(deck.filter(q=>q.sourceId===m.id).length,n);
+  }
+  click('grade-7');
+  const original=structuredClone(P.active(P.load(localStorage)).progress);
+  click('subject:biology'); click('topic:'+topic);
+  assert.ok(html.includes('id="'+prefix+'-study" open'));
+  click('df-jump');
+  assert.equal(buttons.get('df-game').open,true);
+  const df=k=>buttons.get('df-'+k);
+  for(const name of answers){
+    const keys=[...new Set(answers)].map((_,i)=>i);
+    const target=keys.find(k=>df(k).textContent===name);
+    assert.notEqual(target,undefined);
+    assert.ok(df('next').disabled);
+    click('df-'+keys.find(k=>k!==target));
+    assert.match(df('feedback').textContent,/Spróbuj ponownie/);
+    click('df-'+target);
+    assert.ok(!df('next').disabled&&keys.every(k=>df(k).disabled));
+    assert.match(df('feedback').textContent,/Dobrze/);
+    click('df-next');
+  }
+  assert.equal(df('progress').textContent,'Próba 1 z 8');
+  click('df-quiz');
+  assert.equal(df('game').open,false);
+  const play=(...args)=>playLesson(bank,'defenceFigure',...args);
+  for(const m of parts){
+    click(m.id+':all');
+    const visited=play(20,false,true);
+    click('tab-errors');
+    assert.equal((html.match(/class="pop-figure"/g)||[]).length,questions(m).filter(q=>q.defenceFigure).length);
+    click('repeat');
+    assert.deepEqual(play(20,false,false),visited);
+    assert.equal(P.progress(P.load(localStorage),m.id).missed.length,0);
+    click('home');
+  }
+  buttons.get(prefix+'-recall').onchange({target:{checked:true}});
+  click(mock.id+':quick'); const errors=play(20,true,true);click('home');
+  assert.ok(html.includes('id="'+prefix+'-recall" checked'));
+  click(mock.id+':missed');assert.deepEqual(play(20,true,false),errors);click('home');
+  buttons.get(prefix+'-recall').onchange({target:{checked:false}});
+  click(mock.id+':short');play(5,false,false);click('home');
+  click(mock.id+':all');play(100,false,false);click('home');
+  for(const [k,v] of Object.entries(original))assert.deepEqual(P.active(P.load(localStorage)).progress[k],v);
+  click('all-subjects');click('grade-3');
+  assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
+  console.log('Passed: '+prefix+' 100 questions, '+count+' diagrams/table prompts, 8 interactive tasks, 5/20/100 and history.');
+}
+{
+  const review=biologyChapters.find(m=>m.id==='bio4-review');
+  for(let n=0;n<40;n++)for(const [mode,k] of [['short',1],['quick',3],['all',5]]){
+    const round=window.QuizCore.round(review,mode);
+    assert.equal(new Set(round.map(q=>q.sourceId)).size,7*k);
+    assert.equal(new Set(round.map(q=>q.section)).size,7);
+    for(const item of round)assert.equal(round.filter(q=>q.section===item.section).length,k);
+  }
+  const lookup=(id)=>biologyBank.find(q=>q.id===id).name;
+  assert.equal(lookup('lymph-fluid-03'),'Płyn tkankowy');
+  assert.equal(lookup('lymph-motion-02'),'Zamykanie się zastawek');
+  assert.equal(lookup('immunity-types-04'),'Bierna sztuczna');
+  assert.equal(lookup('immunity-types-05'),'Bierna naturalna');
+  assert.equal(lookup('disorders-calendar-09'),'Kwiecień');
+  assert.equal(lookup('disorders-transplant-12'),'Tylko B');
+  click('grade-7');click('subject:biology');click('topic:biology-review');
+  for(const [mode,n] of [['short',7],['quick',21],['all',35]]){
+    click('bio4-review:'+mode);
+    const deck=playLesson(biologyBank,'any',n,false,true);
+    click('repeat');
+    assert.deepEqual(playLesson(biologyBank,'any',n,false,false),deck);
+    click('home');
+  }
+  click('all-subjects');
+  console.log('Passed: 700 unique questions and balanced 7/21/35-question reviews of all seven lessons.');
 }

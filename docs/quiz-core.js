@@ -33,8 +33,20 @@
       const ids=new Set(only);
       return shuffle(all.filter(q=>ids.has(q.id)));
     }
-    const mock=module.id==='pop-mix'||module.id==='heart-mix'||module.id==='blood-mix'||module.id==='circulation-mix'||module.id==='health-mix';
-    const short=(module.id==='blood-mix'||module.id==='circulation-mix'||module.id==='health-mix')&&mode==='short';
+    if(module.id==='bio4-review'){
+      // Losuj bez powtórzeń, po jednej pozycji z wybranych części każdego tematu.
+      const byTopic=new Map();
+      for(const q of all){
+        if(!byTopic.has(q.section))byTopic.set(q.section,new Map());
+        const units=byTopic.get(q.section);
+        if(!units.has(q.sourceId))units.set(q.sourceId,[]);
+        units.get(q.sourceId).push(q);
+      }
+      const n=mode==='short'?1:mode==='quick'?3:5;
+      return shuffle([...byTopic.values()].flatMap(units=>shuffle([...units.values()]).slice(0,n).map(pool=>shuffle(pool)[0])));
+    }
+    const mock=module.balancedQuiz||module.id==='pop-mix'||module.id==='heart-mix'||module.id==='blood-mix'||module.id==='circulation-mix'||module.id==='health-mix';
+    const short=(module.balancedQuiz||module.id==='blood-mix'||module.id==='circulation-mix'||module.id==='health-mix')&&mode==='short';
     if(short||module.id==='math3-mix'||(mock&&mode==='quick')){
       const perGroup=short?1:mock?4:(mode==='quick'?1:2);
       const groups=new Map();

@@ -5,7 +5,7 @@
     {id:'math',name:'Matematyka',icon:'➗',color:'math',description:'Obliczenia, algebra i geometria'},
     {id:'physics',name:'Fizyka',icon:'⚛',color:'physics',description:'Zjawiska, jednostki i zadania'},
     {id:'chemistry',name:'Chemia',icon:'⚗',color:'chemistry',description:'Pierwiastki, związki i reakcje'},
-    {id:'biology',name:'Biologia',icon:'🌿',color:'biology',description:'Układ krążenia · budowa, działanie i zdrowie'},
+    {id:'biology',name:'Biologia',icon:'🌿',color:'biology',description:'Układ krążenia i odporność · 7 tematów'},
     {id:'history',name:'Historia',icon:'🏛',color:'history',description:'Wydarzenia, daty i postacie'},
     {id:'polish',name:'Język polski',icon:'📖',color:'polish',description:'Lektury, gramatyka i słownictwo'},
     {id:'english',name:'Język angielski',icon:'ABC',color:'english',description:'Słownictwo i gramatyka'},
@@ -32,7 +32,11 @@
     {id:'biology-blood',grade:7,subjectId:'biology',number:1,title:'Budowa i funkcje krwi',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'85–87'},
     {id:'biology-circulation',grade:7,subjectId:'biology',number:2,title:'Krążenie krwi',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'88–91'},
     {id:'biology-heart',grade:7,subjectId:'biology',number:3,title:'Budowa i działanie serca',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'92–95'},
-    {id:'biology-health',grade:7,subjectId:'biology',number:4,title:'Higiena i choroby układu krwionośnego',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'96–100'}
+    {id:'biology-health',grade:7,subjectId:'biology',number:4,title:'Higiena i choroby układu krwionośnego',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'96–100'},
+    {id:'biology-lymph',grade:7,subjectId:'biology',number:5,title:'Układ limfatyczny',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'101–102'},
+    {id:'biology-immunity',grade:7,subjectId:'biology',number:6,title:'Budowa i funkcjonowanie układu odpornościowego',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'103–107'},
+    {id:'biology-disorders',grade:7,subjectId:'biology',number:7,title:'Zaburzenia funkcjonowania układu odpornościowego',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'108–110'},
+    {id:'biology-review',grade:7,subjectId:'biology',isReview:true,title:'Sprawdzian z całego działu',unit:'Tematy 1–7'}
   ];
   topics.push(...(window.Math3Topics||[]));
   const legacyTopic=topics[0].id;
