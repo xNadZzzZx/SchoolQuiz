@@ -1,0 +1,12 @@
+#circulation-study svg{display:block;width:100%;height:auto;max-width:380px;margin:9px auto}
+#cr-game,#circulation-recall{scroll-margin-top:85px}
+.cr-split{display:grid;grid-template-columns:2fr 3fr;gap:14px;align-items:center}
+.cr-game-body{max-width:720px;margin:auto;padding:0 15px 10px}
+.cr-game-body p{margin:8px 0;line-height:1.45;color:#203e51}
+#cr-route{background:#e5f1fb;color:#144e7d;border-radius:12px;padding:12px;font-weight:700}
+#cr-feedback{min-height:3em;font-size:15px}
+.cr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cr-grid button{margin:0;min-height:54px;padding:10px 6px;line-height:1.24;font-size:16px;overflow-wrap:anywhere}
+.cr-grid button:disabled{background:#dff4e9;color:#216249;box-shadow:none;opacity:1}
+.cr-grid button:disabled::before{content:'✓ '}
+@media(max-width:680px){.cr-split{grid-template-columns:minmax(0,1fr)}.cr-game-body{padding:0 10px 8px}.cr-grid button{font-size:15px}}

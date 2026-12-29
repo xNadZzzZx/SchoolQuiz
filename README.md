@@ -1,4 +1,4 @@
-# SchoolQuiz Edu 1.7.2
+# SchoolQuiz Edu 1.7.3
 
 SchoolQuiz działa po polsku na Androidzie i w przeglądarce. Pytania, mapy i rysunki są dostępne offline. Gra nie wymaga konta.
 
@@ -67,6 +67,12 @@ Opcja **Najpierw odpowiedz z pamięci** pozwala najpierw podać własny wynik, a
 Rozdział IV „Układ krążenia”, strony 85–87. Zacznij od sekcji **Co musisz umieć na sprawdzian** lub przycisku **5 pytań na start**. W ćwiczeniu **Zbuduj grupę krwi** włączasz i wyłączasz antygeny A, B i D. Dobierz oznaczenia do ośmiu grup krwi, a następnie sprawdź, jakie przeciwciała układu AB0 występują w osoczu.
 
 W zestawie jest 100 pytań bez obliczeń, po 20 o funkcjach i składzie krwi, krwinkach i płytkach, obronie i krzepnięciu, grupach krwi oraz transfuzji i konflikcie Rh. W 27 zadaniach pracujesz z rysunkiem lub tabelą. Każde pytanie ma wyjaśnienie i numer strony. Próbny sprawdzian obejmuje po cztery pytania z każdej części. Możesz powtórzyć same pomyłki lub przejść cały zestaw.
+
+### Temat 2. Krążenie krwi
+
+Rozdział IV „Układ krążenia”, strony 88–91. Sekcja **Co musisz umieć na sprawdzian** pokazuje oba obiegi, przekroje naczyń i działanie zastawek. W ćwiczeniu **Ułóż obieg krwi** wybierz obieg mały lub duży. Wskaż sześć kolejnych etapów od komory do przedsionka. Po pomyłce dostaniesz wskazówkę i możesz spróbować ponownie.
+
+Zestaw zawiera 100 pytań bez obliczeń. W 37 zadaniach odczytujesz schemat lub tabelę. Pięć części obejmuje sieć naczyń, krwiobieg mały, krwiobieg duży, budowę ścian naczyń oraz zastawki i wymianę substancji. Przycisk **5 pytań na start** losuje po jednym pytaniu z każdej części, a **Próbny sprawdzian** po cztery. Po odpowiedzi sprawdzisz wyjaśnienie i numer strony. Możesz powtórzyć błędy lub przejść pełny zestaw.
 
 ### Temat 3. Budowa i działanie serca
 
