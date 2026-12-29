@@ -1,10 +1,10 @@
 {
-  "version": "1.7.2",
-  "versionCode": 12,
-  "apk": "SchoolQuiz-v1.7.2.apk",
-  "sourceCommit": "f196acb7e3d16a48ce8262b4175787426ae61088",
+  "version": "1.7.3",
+  "versionCode": 13,
+  "apk": "SchoolQuiz-v1.7.3.apk",
+  "sourceCommit": "d2ec182729f2d56dafcad8387a48a1c1c08b4bfd",
   "applicationId": "pl.schoolquiz.app.stable",
   "certificateSha256": "f6e334fc5bd745d61ad9dcf2309d797ba84e0a5778a1ccfd78313dc2e1ac6734",
-  "sha256": "f1327b9e6643afb960e86adae665fcddd0be375fbe0856163d904a75e5beb5d1",
-  "publishedAt": "2026-12-29T15:36:56Z"
+  "sha256": "382adfab842b64784d7f113da5e0afbe3dd55103f8e4aadd93abf8d4a7f8915b",
+  "publishedAt": "2026-12-29T15:58:16Z"
 }
