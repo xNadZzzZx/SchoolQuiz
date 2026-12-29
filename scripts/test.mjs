@@ -8,6 +8,8 @@ await import('../docs/modules/math3.js');
 await import('../docs/math-pictures.js');
 await import('../docs/modules/population.js');
 await import('../docs/population-figures.js');
+await import('../docs/modules/heart.js');
+await import('../docs/heart-figures.js');
 await import('../docs/quiz-core.js');
 await import('../docs/profiles.js');
 await import('../docs/subjects.js');
@@ -98,7 +100,7 @@ memory.clear();
 await import('../docs/app.js');
 assert.ok(html.includes('Wybierz przedmiot'));
 assert.ok(html.includes('Matematyka')&&html.includes('Fizyka')&&html.includes('Chemia'));
-assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),247);
+assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),347);
 buttons.get('subject:math').onclick();
 assert.ok(html.includes('W przygotowaniu'));
 assert.ok(!html.includes('data-mode='));
@@ -221,9 +223,9 @@ const math=registry.forGrade(window.QUIZ_MODULES,3);
 const units=math.filter(m=>!m.isAggregate),review=math.find(m=>m.id==='math3-mix');
 const bank=units.flatMap(m=>m.questions);
 assert.equal(units.length,12);
-assert.equal(grade7.length,12);
+assert.equal(grade7.length,18);
 assert.equal(registry.primaryCount(math),240);
-assert.equal(registry.primaryCount(window.QUIZ_MODULES),487);
+assert.equal(registry.primaryCount(window.QUIZ_MODULES),587);
 assert.deepEqual(registry.chapters(math,'math'),math);
 assert.equal(registry.topicsFor(grade7,'math').length,0);
 assert.equal(new Set(bank.map(q=>JSON.stringify([q.prompt,q.draw]))).size,240);
@@ -391,14 +393,15 @@ click('topic:'+popTopic);
 assert.ok(html.includes('Próbny sprawdzian')&&html.includes('100 pytań')&&buttons.has('pop-recall'));
 assert.equal(Object.keys(P.active(P.load(localStorage)).progress).filter(id=>id.startsWith('pop-')).length,0);
 const eHTML=v=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-function playPopulation(count,recall,miss){
+const playPopulation=(...args)=>playLesson(popBank,'popFigure',...args);
+function playLesson(lesson,picture,count,recall,miss){
   const visited=new Set();
   for(let i=0;i<count;i++){
     assert.ok(html.includes('Pytanie '+(i+1)+' z '+count));
-    const q=popBank.find(q=>html.includes('<h1>'+eHTML(q.prompt)+'</h1>'));
+    const q=lesson.find(q=>html.includes('<h1>'+eHTML(q.prompt)+'</h1>'));
     assert.ok(q&&!visited.has(q.id));
     visited.add(q.id);
-    assert.equal(html.includes('class="pop-figure"'),!!q.popFigure);
+    assert.equal(html.includes('class="pop-figure"'),!!q[picture]);
     if(recall){
       assert.ok(!buttons.has('answer:0')&&!buttons.has('next'));
       assert.ok(!html.includes('class="explanation"'));
@@ -451,3 +454,112 @@ assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
 assert.ok(!html.includes('Zmiany liczby ludności'));
 Math.random=originalRandom;
 console.log('Passed: 100 population questions, 27 visual exercises, recalculated examples, recall mode, retries, 20/100-question tests and profile isolation.');
+
+// Biology. Check the five sets and the diagram-based walkthrough independently.
+{
+const heartTopic='biology-heart';
+const heartModules=registry.topicModules(grade7,heartTopic);
+const heartParts=heartModules.filter(m=>!m.isAggregate);
+const heartTest=heartModules.find(m=>m.id==='heart-mix');
+const heartBank=heartParts.flatMap(m=>questions(m));
+assert.equal(heartParts.length,5);
+assert.ok(heartParts.every(m=>m.questions.length===20&&registry.subjectOf(m)==='biology'));
+assert.equal(registry.primaryCount(heartModules),100);
+assert.equal(new Set(heartBank.map(q=>q.prompt)).size,100);
+assert.deepEqual(new Set(heartBank.map(q=>q.id)),new Set(heartTest.questions.map(q=>q.id)));
+assert.equal(window.QuizCore.round(heartTest,'all').length,100);
+assert.equal(heartBank.filter(q=>q.heartFigure).length,27);
+assert.deepEqual([...new Set(heartBank.map(q=>q.sourcePage))].sort(),[92,93,94,95]);
+for(const q of heartTest.questions){
+  const origin=sourceModule(heartTest,q);
+  assert.ok(heartParts.includes(origin)&&questions(origin).some(x=>x.id===q.id&&x.name===q.name));
+  assert.equal(registry.sourceOf(origin,q).book,'Biologia · klasa 7');
+  assert.equal(registry.sourceOf(origin,q).pages,q.sourcePage);
+  assert.ok(q.explanation&&q.prompt&&q.name&&q.wrongOptions.every(x=>x.trim()));
+  if(q.heartFigure){
+    const pic=window.HeartLesson.figure(q.heartFigure);
+    assert.ok(pic.includes('<figure')&&pic.includes('</figure>'));
+    assert.ok(pic.includes('<table>')||pic.includes('role="img"'));
+    assert.doesNotMatch(pic,/NaN|undefined|<script|Infinity/);
+  }
+}
+for(let trial=0;trial<100;trial++){
+  const sample=window.QuizCore.round(heartTest,'quick');
+  assert.equal(new Set(sample.map(q=>q.id)).size,20);
+  for(const m of heartParts)assert.equal(sample.filter(q=>q.sourceId===m.id).length,4);
+}
+
+const resultFor=id=>heartBank.find(q=>q.id==='heart-'+id).name;
+assert.equal(resultFor('lab-table'),61*2+' ud./min');
+assert.equal(resultFor('lab-increase'),(61-36)*2+' ud./min');
+assert.equal(resultFor('lab-litres'),6*4+' l/min');
+assert.equal(resultFor('cycle-vent-time'),20*0.3+' s');
+assert.equal(resultFor('pulse-read'),'72');
+assert.equal(resultFor('flow-connect'),'5 → 1 → 2 → 6');
+assert.equal(resultFor('flow-connect2'),'7 → 3 → 4 → 8');
+click('grade-7');
+assert.ok(html.includes('100 pytań')&&html.includes('247 pytań'));
+click('subject:biology');
+assert.ok(html.includes('Budowa i działanie serca')&&html.includes('Strony 92–95'));
+click('topic:'+heartTopic);
+assert.ok(html.includes('Co musisz umieć na sprawdzian')&&html.includes('id="hb-study" open'));
+click('hb-jump');
+assert.equal(buttons.get('hb-tour').open,true);
+const stages=['Żyły główne','Prawy przedsionek','Prawa komora','Tętnice płucne','Płuca','Żyły płucne','Lewy przedsionek','Lewa komora','Aorta','Narządy ciała'];
+for(const name of stages){
+  assert.ok(buttons.get('hb-place').textContent.endsWith(name));
+  click('hb-next');
+}
+click('hb-mode');
+for(const [i,name] of stages.slice(1).entries()){
+  const options=['hb-a','hb-b'];
+  const right=options.filter(key=>buttons.get(key).textContent===name);
+  assert.equal(right.length,1);
+  if(i===2){
+    click(options.find(key=>key!==right[0]));
+    assert.ok(buttons.get('hb-tip').textContent.includes('Spróbuj'));
+  }
+  click(right[0]);
+  assert.ok(buttons.get('hb-place').textContent.endsWith(name));
+}
+assert.ok(buttons.get('hb-tip').textContent.includes('8 z 9'));
+click('hb-quiz');
+assert.equal(buttons.get('hb-tour').open,false);
+assert.ok(!Object.keys(P.active(P.load(localStorage)).progress).some(id=>id.startsWith('heart-')));
+const playHeart=(...args)=>playLesson(heartBank,'heartFigure',...args);
+for(const m of heartParts){
+  click(m.id+':all');
+  const played=playHeart(20,false,true);
+  assert.deepEqual(played,new Set(questions(m).map(q=>q.id)));
+  click('tab-errors');
+  assert.equal((html.match(/class="pop-figure"/g)||[]).length,questions(m).filter(q=>q.heartFigure).length);
+  assert.equal(P.progress(P.load(localStorage),m.id).missed.length,20);
+  click('repeat');
+  assert.deepEqual(playHeart(20,false,false),played);
+  assert.equal(P.progress(P.load(localStorage),m.id).missed.length,0);
+  click('home');
+}
+buttons.get('heart-recall').onchange({target:{checked:true}});
+click('heart-mix:quick');
+assert.equal(P.active(P.load(localStorage)).heartRecall,true);
+assert.equal(P.totals(P.progress(P.load(localStorage),'heart-mix')).answered,0);
+const mockHeart=playHeart(20,true,true);
+click('home');
+assert.ok(html.includes('id="heart-recall" checked'));
+click('heart-mix:missed');
+assert.deepEqual(playHeart(20,true,false),mockHeart);
+click('home');
+buttons.get('heart-recall').onchange({target:{checked:false}});
+click('heart-mix:all');
+assert.equal(playHeart(100,false,false).size,100);
+const completedHeart=P.active(P.load(localStorage));
+assert.equal(completedHeart.progress['heart-mix'].history[0].correct,100);
+assert.deepEqual(completedHeart.progress['all-mixed'],grade7Before.progress['all-mixed']);
+click('home');
+click('all-subjects');
+click('grade-3');
+assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
+assert.ok(!html.includes('Budowa i działanie serca'));
+
+console.log('Passed: 100 biology questions, 27 visual exercises, interactive circulation, numerical answers, 20/100-question tests and separate profiles.');
+}

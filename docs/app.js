@@ -12,7 +12,8 @@ const data=profiles.load(storage);
 const player=()=>profiles.active(data);
 const younger=()=>player().grade===3;
 const population='geography-population-change';
-const picture=q=>q?.popFigure?window.PopulationFigure(q.popFigure):q?.draw?window.MathPicture(q.draw):'';
+const heart='biology-heart';
+const picture=q=>q?.heartFigure?window.HeartLesson.figure(q.heartFigure):q?.popFigure?window.PopulationFigure(q.popFigure):q?.draw?window.MathPicture(q.draw):'';
 let s=null,storageOK=profiles.save(storage,data),activeSubject=null,activeTopic=null;
 let modules=[],subjects=[];
 function progress(m,create=true){return profiles.progress(data,m.id,create)}
@@ -37,7 +38,7 @@ function sourceText(m,q){
   return src.pages?label+', str. '+src.pages+(src.book?' · '+src.book:''):src.book;
 }
 function modes(m,p){
-  const mix=m.id==='math3-mix', mock=m.id==='pop-mix';
+  const mix=m.id==='math3-mix', mock=m.id==='pop-mix'||m.id==='heart-mix';
   const mode=(id,title,sub,disabled=false)=>`<button class="mode" data-m="${esc(m.id)}" data-mode="${id}" ${disabled?'disabled':''}>
     <strong>${title}</strong><span>${sub}</span></button>`;
   return mode('quick',mock?'Próbny sprawdzian':mix?'12 pytań':younger()?'Rozgrzewka':'Szybka gra',mock?'20 pytań · po 4 z każdej części':mix?'Po jednym z każdego tematu':(younger()?5:15)+' losowych pytań')+
@@ -79,7 +80,7 @@ function home(){
   frame(`<main class="home">${gradePicker()}
     <div class="school-hero"><h1>Wybierz przedmiot</h1><button id="profile-stats" class="secondary">Statystyki</button></div>
     <div class="subjects-grid">${cards}</div>${profilePanel()}
-    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz 1.6.0</p></main>`);
+    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz 1.7.0 · wersja testowa</p></main>`);
   for(const grade of profiles.grades){
     el('grade-'+grade).onclick=()=>switchPlayer(profiles.forGrade(data,grade).id);
   }
@@ -180,6 +181,21 @@ function openTopic(subjectId,topicId){
   const list=topicModules(modules,topicId);
   if(younger()&&subjectId==='math'){
     frame('<main class="math-start"><nav class="topic-breadcrumb"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Matematyka</button></nav>'+list.map(chapterCard).join('')+'</main>',true);
+  }else if(topicId===heart){
+    frame(`<main class="pop-learn heart-learn">
+      <nav class="topic-breadcrumb" aria-label="Nawigacja"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Biologia</button></nav>
+      <section class="pop-head"><span>BIOLOGIA &nbsp; / &nbsp; KLASA 7</span>
+      <h1>${esc(t.title)}</h1><p>Układ krążenia · str. ${esc(t.pages)} &nbsp; / &nbsp; ${primaryCount(list)} pytań</p></section>
+      <section class="pop-study">
+        ${window.HeartLesson.intro()}
+        <label class="pop-recall"><input type="checkbox" id="heart-recall" ${player().heartRecall?'checked':''}>
+          <span><strong>Najpierw odpowiedz z pamięci</strong><small>Spróbuj sam, a potem odsłoń odpowiedzi A–F.</small></span>
+        </label>
+      </section>
+      <div id="hb-quizzes" class="modules">${list.map(chapterCard).join('')}</div>
+    </main>`,true);
+    el('heart-recall').onchange=e=>{player().heartRecall=e.target.checked;store();};
+    window.HeartLesson.bind(el);
   }else if(topicId===population){
     frame(`<main class="pop-learn">
       <nav class="topic-breadcrumb" aria-label="Nawigacja"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Geografia</button></nav>
@@ -238,7 +254,7 @@ function question(){
   const feedback=done?(ok?'Świetnie! Poprawna odpowiedź.':'Poprawna odpowiedź: '+esc(q.name)):'Wybierz jedną z sześciu odpowiedzi.';
   const reference=sourceText(origin,q);
   const source=done&&reference?'<div class="source-note">'+esc(reference)+'</div>':'';
-  const recall=activeTopic===population&&player().populationRecall&&!s.revealed&&!done;
+  const recall=((activeTopic===population&&player().populationRecall)||(activeTopic===heart&&player().heartRecall))&&!s.revealed&&!done;
   const long=younger()&&s.choices.some(c=>c.name.length>10);
   const panel=recall?`<div class="pop-pause">
       <p>Spróbuj odpowiedzieć własnymi słowami lub zapisz obliczenia.</p>
@@ -249,7 +265,7 @@ function question(){
     }).join('')}</div>
     <div aria-live="polite" class="feedback ${done?(ok?'good':'bad'):''}">${feedback}${done&&q.explanation?'<div class="explanation">'+esc(q.explanation)+'</div>':''}${source}</div>
     <button id="next" class="primary" ${done?'':'disabled'}>${s.pos+1===s.deck.length?'Zobacz wynik':'Następne pytanie'} ›</button>`;
-  frame(`<main${activeTopic===population?' class="pop-play"':''}>
+  frame(`<main${activeTopic===population?' class="pop-play"':activeTopic===heart?' class="pop-play heart-play"':''}>
     <div class="status"><span>Pytanie ${s.pos+1} z ${s.deck.length}</span><span>✓ ${s.correct} pkt · Seria: ${s.streak}</span></div>
     <div class="track"><div style="width:${100*(s.pos+(done?1:0))/s.deck.length}%"></div></div>
     <div class="play${showMap?'':' text-play'}">${mapPanel}<section class="card answers">
@@ -266,7 +282,7 @@ function question(){
   el('next').onclick=()=>{if(s.selected===null)return;if(s.pos+1===s.deck.length)finish();else{s.pos++;prepare()}};
 }
 function answer(id){if(s.selected!==null||!s.choices.some(c=>c.id===id))return;const q=s.deck[s.pos],p=progress(s.m),a=p.attempts[q.id]||{right:0,wrong:0};s.selected=id;if(id===q.id){s.correct++;s.streak++;s.bestStreak=Math.max(s.streak,s.bestStreak);a.right++;p.missed=p.missed.filter(x=>x!==q.id)}else{s.streak=0;s.wrong.push(q.id);s.mistakes.push({qId:q.id,number:s.pos+1,chosen:s.choices.find(c=>c.id===id).name,correct:q.name,chosenLetter:'ABCDEF'[s.choices.findIndex(c=>c.id===id)],correctLetter:'ABCDEF'[s.choices.findIndex(c=>c.id===q.id)],zoom:s.zoom});a.wrong++;if(!p.missed.includes(q.id))p.missed.push(q.id)}p.attempts[q.id]=a;store();question();
-  if(younger()||activeTopic===population)el('next').scrollIntoView?.({block:'nearest'});
+  if(younger()||activeTopic===population||activeTopic===heart)el('next').scrollIntoView?.({block:'nearest'});
 }
 function mistakeCards(module,mistakes){
   if(!mistakes.length)return '<p class="review-empty">Brawo! Wszystkie odpowiedzi były poprawne.</p>';

@@ -5,7 +5,7 @@
     {id:'math',name:'Matematyka',icon:'➗',color:'math',description:'Obliczenia, algebra i geometria'},
     {id:'physics',name:'Fizyka',icon:'⚛',color:'physics',description:'Zjawiska, jednostki i zadania'},
     {id:'chemistry',name:'Chemia',icon:'⚗',color:'chemistry',description:'Pierwiastki, związki i reakcje'},
-    {id:'biology',name:'Biologia',icon:'🌿',color:'biology',description:'Organizmy i człowiek'},
+    {id:'biology',name:'Biologia',icon:'🌿',color:'biology',description:'Budowa i działanie serca'},
     {id:'history',name:'Historia',icon:'🏛',color:'history',description:'Wydarzenia, daty i postacie'},
     {id:'polish',name:'Język polski',icon:'📖',color:'polish',description:'Lektury, gramatyka i słownictwo'},
     {id:'english',name:'Język angielski',icon:'ABC',color:'english',description:'Słownictwo i gramatyka'},
@@ -28,7 +28,8 @@
   // so moving quizzes between subjects/topics preserves existing player statistics.
   const topics=[
     {id:'geography-europe-poland-administration',subjectId:'geography',number:1,title:'Mapa polityczna Europy i podział administracyjny Polski',unit:'Rozdział 2. Ludność i urbanizacja w Polsce',book:'Planeta Nowa 7',bookDescription:'Podręcznik do geografii dla klasy 7 szkoły podstawowej',publisher:'Nowa Era',pages:'88–90'},
-    {id:'geography-population-change',grade:7,subjectId:'geography',number:2,title:'Zmiany liczby ludności',unit:'Rozdział 2. Ludność i urbanizacja w Polsce',book:'Planeta Nowa 7',bookDescription:'Podręcznik do geografii dla klasy 7 szkoły podstawowej',publisher:'Nowa Era',pages:'91–94'}
+    {id:'geography-population-change',grade:7,subjectId:'geography',number:2,title:'Zmiany liczby ludności',unit:'Rozdział 2. Ludność i urbanizacja w Polsce',book:'Planeta Nowa 7',bookDescription:'Podręcznik do geografii dla klasy 7 szkoły podstawowej',publisher:'Nowa Era',pages:'91–94'},
+    {id:'biology-heart',grade:7,subjectId:'biology',number:3,title:'Budowa i działanie serca',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'92–95'}
   ];
   topics.push(...(window.Math3Topics||[]));
   const legacyTopic=topics[0].id;

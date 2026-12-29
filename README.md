@@ -1,4 +1,4 @@
-# SchoolQuiz 1.6.0
+# SchoolQuiz 1.7.0
 
 SchoolQuiz działa po polsku na Androidzie i w przeglądarce. Pytania, mapy i rysunki są dostępne offline. Gra nie wymaga konta.
 
@@ -60,11 +60,19 @@ W 27 zadaniach przydają się wykresy, tabele, mapa lub legenda. Po odpowiedzi s
 
 Opcja **Najpierw odpowiedz z pamięci** pozwala najpierw podać własny wynik, a następnie odsłonić warianty odpowiedzi. W zestawie mieszanym **Próbny sprawdzian** losuje po cztery pytania z każdej części. Pełny test zawiera wszystkie 100 pytań z tego tematu.
 
+## Klasa 7 · Biologia
+
+**Budowa i działanie serca**, rozdział IV „Układ krążenia”, temat 3, strony 92–95. Zacznij od sekcji **Co musisz umieć na sprawdzian**. W ćwiczeniu **Podążaj za krwinką** poznasz 10 kolejnych etapów krążenia. Naciśnij **Ułóż sam**, żeby wybrać drogę przez serce, płuca i ciało.
+
+Każdy z pięciu zestawów ma 20 pytań. Dotyczą budowy serca, przepływu krwi, cyklu pracy serca, pomiarów tętna i ciśnienia oraz doświadczenia z wysiłkiem. W 27 pytaniach skorzystasz ze schematów lub tabeli. Dane w tabeli są przykładowe. Do każdego zadania dołączono objaśnienie i numer strony. Próbny sprawdzian losuje po cztery pytania z każdej części. Możesz także przejść pełny test ze 100 pytań.
+
 ## Powtórki i statystyki
 
 Każde pytanie ma sześć odpowiedzi w losowej kolejności. Zakładka **Błędne odpowiedzi** po rundzie pokazuje wybór gracza, prawidłową odpowiedź, pierwotne litery i dostępne ilustracje. Można powtórzyć same pomyłki. Gra zapisuje do 100 podsumowań na zestaw i szczegóły błędów z 10 ostatnich rund w każdym zestawie. Wyniki testów mieszanych są liczone osobno.
 
 ## Uruchamianie
+
+Testowa aplikacja **SchoolQuiz 1.7** ma osobny identyfikator `pl.schoolquiz.app.test17`. Można ją zainstalować obok [SchoolQuiz 1.6.0](public/archive/SchoolQuiz-v1.6.0.apk) (`pl.schoolquiz.app`). Obie instalacje przechowują profile i wyniki oddzielnie. Aby zachować wyniki z poprzedniej wersji, pozostaw ją na urządzeniu.
 
 Na Androidzie można pobrać [najnowszy testowy APK](https://github.com/xNadZzzZx/SchoolQuiz/releases/tag/latest-build). GitHub Actions publikuje wersję po testach, kompilacji i weryfikacji podpisu. Klucz testowy może się zmieniać. Jeżeli Android zgłosi konflikt podpisów, zachowaj zainstalowaną aplikację z jej danymi. Do regularnych aktualizacji potrzebny jest stały prywatny klucz podpisu.
 
