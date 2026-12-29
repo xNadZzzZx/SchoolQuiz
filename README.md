@@ -1,4 +1,4 @@
-# SchoolQuiz Edu 1.7.1
+# SchoolQuiz Edu 1.7.2
 
 SchoolQuiz działa po polsku na Androidzie i w przeglądarce. Pytania, mapy i rysunki są dostępne offline. Gra nie wymaga konta.
 
@@ -61,6 +61,14 @@ W 27 zadaniach przydają się wykresy, tabele, mapa lub legenda. Po odpowiedzi s
 Opcja **Najpierw odpowiedz z pamięci** pozwala najpierw podać własny wynik, a następnie odsłonić warianty odpowiedzi. W zestawie mieszanym **Próbny sprawdzian** losuje po cztery pytania z każdej części. Pełny test zawiera wszystkie 100 pytań z tego tematu.
 
 ## Klasa 7 · Biologia
+
+### Temat 1. Budowa i funkcje krwi
+
+Rozdział IV „Układ krążenia”, strony 85–87. Zacznij od sekcji **Co musisz umieć na sprawdzian** lub przycisku **5 pytań na start**. W ćwiczeniu **Zbuduj grupę krwi** włączasz i wyłączasz antygeny A, B i D. Dobierz oznaczenia do ośmiu grup krwi, a następnie sprawdź, jakie przeciwciała układu AB0 występują w osoczu.
+
+W zestawie jest 100 pytań bez obliczeń, po 20 o funkcjach i składzie krwi, krwinkach i płytkach, obronie i krzepnięciu, grupach krwi oraz transfuzji i konflikcie Rh. W 27 zadaniach pracujesz z rysunkiem lub tabelą. Każde pytanie ma wyjaśnienie i numer strony. Próbny sprawdzian obejmuje po cztery pytania z każdej części. Możesz powtórzyć same pomyłki lub przejść cały zestaw.
+
+### Temat 3. Budowa i działanie serca
 
 **Budowa i działanie serca**, rozdział IV „Układ krążenia”, temat 3, strony 92–95. Zacznij od sekcji **Co musisz umieć na sprawdzian**. W ćwiczeniu **Podążaj za krwinką** poznasz 10 kolejnych etapów krążenia. Naciśnij **Ułóż sam**, żeby wybrać drogę przez serce, płuca i ciało.
 

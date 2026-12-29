@@ -33,9 +33,10 @@
       const ids=new Set(only);
       return shuffle(all.filter(q=>ids.has(q.id)));
     }
-    const mock=module.id==='pop-mix'||module.id==='heart-mix';
-    if(module.id==='math3-mix'||(mock&&mode==='quick')){
-      const perGroup=mock?4:(mode==='quick'?1:2);
+    const mock=module.id==='pop-mix'||module.id==='heart-mix'||module.id==='blood-mix';
+    const short=module.id==='blood-mix'&&mode==='short';
+    if(short||module.id==='math3-mix'||(mock&&mode==='quick')){
+      const perGroup=short?1:mock?4:(mode==='quick'?1:2);
       const groups=new Map();
       for(const q of all){
         if(!groups.has(q.sourceId))groups.set(q.sourceId,[]);

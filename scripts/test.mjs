@@ -10,6 +10,8 @@ await import('../docs/modules/population.js');
 await import('../docs/population-figures.js');
 await import('../docs/modules/heart.js');
 await import('../docs/heart-figures.js');
+await import('../docs/modules/blood.js');
+await import('../docs/blood-figures.js');
 await import('../docs/quiz-core.js');
 await import('../docs/profiles.js');
 await import('../docs/subjects.js');
@@ -100,7 +102,7 @@ memory.clear();
 await import('../docs/app.js');
 assert.ok(html.includes('Wybierz przedmiot'));
 assert.ok(html.includes('Matematyka')&&html.includes('Fizyka')&&html.includes('Chemia'));
-assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),347);
+assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),447);
 buttons.get('subject:math').onclick();
 assert.ok(html.includes('W przygotowaniu'));
 assert.ok(!html.includes('data-mode='));
@@ -223,9 +225,9 @@ const math=registry.forGrade(window.QUIZ_MODULES,3);
 const units=math.filter(m=>!m.isAggregate),review=math.find(m=>m.id==='math3-mix');
 const bank=units.flatMap(m=>m.questions);
 assert.equal(units.length,12);
-assert.equal(grade7.length,18);
+assert.equal(grade7.length,24);
 assert.equal(registry.primaryCount(math),240);
-assert.equal(registry.primaryCount(window.QUIZ_MODULES),587);
+assert.equal(registry.primaryCount(window.QUIZ_MODULES),687);
 assert.deepEqual(registry.chapters(math,'math'),math);
 assert.equal(registry.topicsFor(grade7,'math').length,0);
 assert.equal(new Set(bank.map(q=>JSON.stringify([q.prompt,q.draw]))).size,240);
@@ -498,7 +500,7 @@ assert.equal(resultFor('pulse-read'),'72');
 assert.equal(resultFor('flow-connect'),'5 → 1 → 2 → 6');
 assert.equal(resultFor('flow-connect2'),'7 → 3 → 4 → 8');
 click('grade-7');
-assert.ok(html.includes('100 pytań')&&html.includes('247 pytań'));
+assert.ok(html.includes('200 pytań')&&html.includes('247 pytań'));
 click('subject:biology');
 assert.ok(html.includes('Budowa i działanie serca')&&html.includes('Strony 92–95'));
 click('topic:'+heartTopic);
@@ -562,4 +564,127 @@ assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
 assert.ok(!html.includes('Budowa i działanie serca'));
 
 console.log('Passed: 100 biology questions, 27 visual exercises, interactive circulation, numerical answers, 20/100-question tests and separate profiles.');
+}
+
+// Chapter IV, topic 1. Exercise both the practice tool and the quiz.
+{
+const bloodTopic='biology-blood';
+const bloodModules=registry.topicModules(grade7,bloodTopic);
+const bloodParts=bloodModules.filter(m=>!m.isAggregate);
+const bloodTest=bloodModules.find(m=>m.id==='blood-mix');
+const bloodBank=bloodParts.flatMap(m=>questions(m));
+assert.equal(bloodParts.length,5);
+assert.ok(bloodParts.every(m=>m.questions.length===20&&registry.subjectOf(m)==='biology'));
+assert.equal(registry.primaryCount(bloodModules),100);
+assert.equal(new Set(bloodBank.map(q=>q.prompt)).size,100);
+assert.deepEqual(new Set(bloodBank.map(q=>q.id)),new Set(bloodTest.questions.map(q=>q.id)));
+assert.equal(window.QuizCore.round(bloodTest,'all').length,100);
+assert.equal(bloodBank.filter(q=>q.bloodFigure).length,27);
+assert.deepEqual([...new Set(bloodBank.map(q=>q.sourcePage))].sort(),[85,86,87]);
+for(const q of bloodTest.questions){
+  const origin=sourceModule(bloodTest,q);
+  assert.ok(bloodParts.includes(origin)&&questions(origin).some(x=>x.id===q.id&&x.name===q.name));
+  assert.equal(registry.sourceOf(origin,q).book,'Biologia · klasa 7');
+  assert.equal(registry.sourceOf(origin,q).pages,q.sourcePage);
+  assert.ok(q.explanation&&q.prompt&&q.name&&q.wrongOptions.every(x=>x.trim()));
+  if(q.bloodFigure){
+    const pic=window.BloodLesson.figure(q.bloodFigure);
+    assert.ok(pic.includes('<figure')&&pic.includes('</figure>'));
+    assert.ok(pic.includes('<table>')||pic.includes('role="img"'));
+    assert.doesNotMatch(pic,/NaN|undefined|<script|Infinity/);
+  }
+}
+for(let trial=0;trial<100;trial++){
+  const sample=window.QuizCore.round(bloodTest,'quick');
+  assert.equal(new Set(sample.map(q=>q.id)).size,20);
+  for(const m of bloodParts)assert.equal(sample.filter(q=>q.sourceId===m.id).length,4);
+}
+
+assert.deepEqual(registry.topicsFor(grade7,'biology').map(t=>t.number),[1,3]);
+assert.equal(registry.primaryCount(registry.chapters(grade7,'biology')),200);
+assert.ok(!bloodBank.some(q=>/oblicz|wylicz/i.test(q.prompt)));
+const answerFor=id=>bloodBank.find(q=>q.id==='blood-'+id).name;
+assert.equal(answerFor('clot-order'),'C → A → B');
+assert.equal(answerFor('donation-risk'),'Tylko w III');
+for(const [g,v] of [['A','Tylko anty-B'],['B','Tylko anty-A'],['AB','Brak obu'],['0','Anty-A i anty-B']]){
+  assert.equal(answerFor('groups-anti-'+g),v);
+  for(const [suffix,sign] of [['plus','+'],['minus','−']]){
+    const id='groups-type-'+g+'-'+suffix;
+    assert.equal(answerFor(id),g+' Rh'+sign);
+    const key=bloodBank.find(q=>q.id==='blood-'+id).bloodFigure;
+    const marks=(g==='0'?'':g)+(sign==='+'?'D':'');
+    const text=marks?marks.split('').join(', '):'brak A, B i D';
+    assert.ok(window.BloodLesson.figure(key).includes('Znaczniki na krwince – '+text+'.'));
+  }
+}
+const short=window.QuizCore.round(bloodTest,'short');
+assert.equal(short.length,5);
+assert.equal(new Set(short.map(q=>q.sourceId)).size,5);
+click('grade-7');
+const savedHeart=structuredClone(P.active(P.load(localStorage)).progress['heart-mix']);
+click('subject:biology');
+assert.ok(html.includes('Budowa i funkcje krwi')&&html.includes('Strony 85–87'));
+click('topic:'+bloodTopic);
+assert.ok(html.includes('Co musisz umieć na sprawdzian')&&html.includes('id="blood-study" open'));
+click('bl-jump');
+assert.equal(buttons.get('bl-lab').open,true);
+click('bl-check');
+assert.equal(buttons.get('bl-next').disabled,true);
+assert.ok(buttons.get('bl-hint').textContent.includes('Spróbuj'));
+const combinations=new Set();
+for(let i=0;i<8;i++){
+  const group=buttons.get('bl-target').textContent.split('Ułóż ')[1];
+  combinations.add(group);
+  for(const letter of ['A','B'])if(group.includes(letter))click('bl-'+letter);
+  if(group.endsWith('+'))click('bl-D');
+  click('bl-check');
+  assert.equal(buttons.get('bl-reading').textContent,'Twój wynik to '+group+'.');
+  assert.equal(buttons.get('bl-next').disabled,false);
+  click('bl-next');
+}
+assert.equal(combinations.size,8);
+click('bl-quiz');
+assert.equal(buttons.get('bl-lab').open,false);
+assert.ok(!Object.keys(P.active(P.load(localStorage)).progress).some(id=>id.startsWith('blood-')));
+const playBlood=(...args)=>playLesson(bloodBank,'bloodFigure',...args);
+for(const m of bloodParts){
+  click(m.id+':all');
+  const played=playBlood(20,false,true);
+  assert.deepEqual(played,new Set(questions(m).map(q=>q.id)));
+  click('tab-errors');
+  assert.equal((html.match(/class="pop-figure"/g)||[]).length,questions(m).filter(q=>q.bloodFigure).length);
+  assert.equal(P.progress(P.load(localStorage),m.id).missed.length,20);
+  click('repeat');
+  assert.deepEqual(playBlood(20,false,false),played);
+  assert.equal(P.progress(P.load(localStorage),m.id).missed.length,0);
+  click('home');
+}
+buttons.get('blood-recall').onchange({target:{checked:true}});
+click('blood-mix:quick');
+assert.equal(P.active(P.load(localStorage)).bloodRecall,true);
+assert.equal(P.totals(P.progress(P.load(localStorage),'blood-mix')).answered,0);
+const mockBlood=playBlood(20,true,true);
+click('home');
+assert.ok(html.includes('id="blood-recall" checked'));
+click('blood-mix:missed');
+assert.deepEqual(playBlood(20,true,false),mockBlood);
+click('home');
+buttons.get('blood-recall').onchange({target:{checked:false}});
+click('blood-mix:all');
+assert.equal(playBlood(100,false,false).size,100);
+const completedBlood=P.active(P.load(localStorage));
+assert.equal(completedBlood.progress['blood-mix'].history[0].correct,100);
+assert.deepEqual(completedBlood.progress['all-mixed'],grade7Before.progress['all-mixed']);
+click('home');
+click('blood-mix:short');
+assert.equal(playBlood(5,false,false).size,5);
+assert.deepEqual(P.active(P.load(localStorage)).progress['heart-mix'],savedHeart);
+click('home');
+click('all-subjects');
+click('grade-3');
+assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
+assert.ok(!html.includes('Budowa i funkcje krwi'));
+
+
+console.log('Passed: 100 blood questions, 27 visual exercises, eight AB0/Rh combinations, 5/20/100 questions and preserved heart history.');
 }
