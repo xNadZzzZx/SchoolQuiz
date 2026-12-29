@@ -1,4 +1,4 @@
-# SchoolQuiz Edu 1.7.5
+# SchoolQuiz Edu 1.7.6
 
 SchoolQuiz działa po polsku na Androidzie i w przeglądarce. Pytania, mapy i rysunki są dostępne offline. Gra nie wymaga konta.
 
@@ -98,9 +98,15 @@ Strony 103–107. Trzy linie obrony, zadania leukocytów, swoistość i pamięć
 
 ### Temat 7. Zaburzenia funkcjonowania układu odpornościowego
 
-Strony 108–110. Alergie, astma, zagrożenia związane z anafilaksją, interpretacja przykładowego kalendarza pylenia oraz zgodność tkanek przy przeszczepieniu. Ostatnia część o HIV i AIDS stanowi osobne uzupełnienie według WHO. Schematy i przykładowe dane służą do nauki.
+Strony 108–111. Alergie, astma, zagrożenia związane z anafilaksją, interpretacja przykładowego kalendarza pylenia oraz zgodność tkanek przy przeszczepieniu. Na podstawie strony 111 można przećwiczyć związek HIV z AIDS, rolę limfocytów T i rozróżnianie dróg zakażenia od bezpiecznych kontaktów. Pytanie o test w kierunku HIV wskazuje WHO jako dodatkowe źródło. Schematy i przykładowe dane służą do nauki.
 
 Każdy z trzech tematów ma powtórkę, interaktywne ćwiczenie z podpowiedziami i pięć zestawów po 20 pytań bez obliczeń. Tryby mieszane pozwalają rozwiązać 5, 20 albo 100 pytań z danego tematu. W dziale jest łącznie 700 pytań. **Sprawdzian z całego działu** losuje 7, 21 lub 35 pytań bez zadań rachunkowych, po równo z każdego tematu. Błędy można przećwiczyć ponownie.
+
+### Powtórka i dwa próbne sprawdziany
+
+Wybierz **Biologia → Sprawdzian z całego działu**. Powtórka obejmuje siedem tematów i 14 pytań z odkrywanymi odpowiedziami. Arkusze A i B nawiązują do umiejętności ze stron 112–116. Mają osobne zestawy po 10 zadań za 12 punktów. W arkuszu A wykres przedstawia rozkłady procentowe ze strony 114. Wszystkie polecenia i schematy opracowano na potrzeby aplikacji.
+
+Ocena według tabeli na s. 116 jest widoczna po zakończeniu arkusza. Za każde poprawne wskazanie w zadaniu 1 przysługuje punkt. W zadaniu 5 pięć trafnych ocen daje 2 punkty, cztery dają 1 punkt. W innych zadaniach punkt otrzymuje się za pełną odpowiedź. To zasady punktacji częściowej przyjęte w ćwiczeniu. Historia ostatnich dziesięciu arkuszy jest zapisywana osobno w profilu. Powtórka pomyłek nie zmienia oceny.
 
 Materiały uzupełniające do nauki
 

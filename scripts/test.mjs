@@ -105,6 +105,8 @@ assert.ok(P.select(reloaded,'p1'));
 assert.equal(P.progress(reloaded,'europe').best,40);
 assert.throws(()=>P.add(reloaded,'drugi'));
 memory.clear();
+await import('../docs/modules/review.js');
+await import('../docs/review.js');
 await import('../docs/app.js');
 assert.ok(html.includes('Wybierz przedmiot'));
 assert.ok(html.includes('Matematyka')&&html.includes('Fizyka')&&html.includes('Chemia'));
@@ -1061,4 +1063,81 @@ for (const [prefix,count,answers] of [
   }
   click('all-subjects');
   console.log('Passed: 700 unique questions and balanced 7/21/35-question reviews of all seven lessons.');
+}
+
+// Chapter IV. The two fixed exam papers use the textbook grade bands, with explicit partial credit.
+{
+  const {sets,cards}=window.BiologyReview;
+  const E=window.ChapterExam;
+  const correct={
+    A:['AC','BDEAC','D','B','PFFPP','BCE','ACE','C','BD','C'],
+    B:['BD','CEDBA','C','A','FPPFP','ADE','BC','D','AC','B']
+  };
+  assert.deepEqual(Array.from({length:13},(_,i)=>E.grade(i)),[1,1,1,2,2,3,3,4,4,5,5,6,6]);
+  assert.equal(cards.length,7);
+  assert.ok(cards.every(c=>c.length===6));
+  const hiv=biologyChapters.find(m=>m.id==='disorders-hiv');
+  assert.equal(hiv.questions.filter(q=>q.sourcePage===111).length,19);
+  assert.equal(hiv.questions.filter(q=>q.reference?.startsWith('WHO')).length,1);
+  assert.equal(new Set([...sets.A,...sets.B].map(q=>q.prompt)).size,20);
+  for(const k of ['A','B']){
+    const items=sets[k];
+    assert.deepEqual(items.map(q=>q.key),correct[k]);
+    assert.equal(items.reduce((n,q)=>n+q.max,0),12);
+    for(const q of items){
+      assert.ok(q.why&&q.page&&(!q.pic||E.drawings[q.pic].includes('role="img"')));
+      assert.equal(E.mark(q,q.key),q.max);
+      assert.ok(new Set(q.choices).size===q.choices.length);
+    }
+    assert.ok(E.valid({time:1,set:k,answers:correct[k]}));
+  }
+  assert.equal(E.mark(sets.A[0],'AD'),1);
+  assert.equal(E.mark(sets.A[0],'BD'),0);
+  assert.equal(E.mark(sets.B[4],'PPPFP'),1);
+  assert.equal(E.mark(sets.A[4],'FFFFF'),0);
+  assert.equal(E.mark(sets.A[5],'BC'),0);
+  assert.ok(!E.valid({time:1,set:'A',answers:Array(10).fill('X')}));
+  const current=()=>P.active(P.load(localStorage));
+  const prev=current();
+  const pick=a=>click('ex-pick-'+a);
+  const fill=(value,tf=false)=>{
+    [...value].forEach((v,i)=>pick((tf?i:'')+v));
+    assert.equal(buttons.get('ex-next').disabled,false);
+    click('ex-next');
+  };
+  click('subject:biology');click('topic:biology-review');
+  assert.match(html,/14 pytań/);
+  click('ex-start-A');
+  pick('A');assert.equal(buttons.get('ex-next').disabled,true);
+  pick('B');assert.equal(buttons.get('ex-pick-C').disabled,true);
+  pick('B');pick('C');click('ex-next');
+  pick('B');pick('C');pick('C');
+  click('ex-prev');assert.equal(buttons.get('ex-next').disabled,false);
+  click('ex-next');assert.match(buttons.get('ex-state').textContent,/B$/);
+  click('ex-abort');assert.deepEqual(current(),prev);
+  for(const k of ['A','B']){
+    click('ex-start-'+k);
+    correct[k].forEach((v,i)=>{
+      assert.equal(buttons.get('ex-next').disabled,true);
+      assert.ok(!html.includes(sets[k][i].why));
+      fill((sets[k][i].kind==='multi'?[...v].reverse().join(''):v),i===4);
+    });
+    assert.match(html,/12 \/ 12 pkt/);assert.match(html,/Ocena 6 · celujący/);
+    assert.ok(current().chapterIV[0].set===k);
+    click('ex-home');
+  }
+  click('ex-start-A');
+  ['AB','BDEAC','D','B','PFFPF','ABC','ACE','C','BD','C'].forEach((a,i)=>fill(a,i===4));
+  assert.match(html,/9 \/ 12 pkt/);assert.match(html,/Ocena 5 · bardzo dobry/);
+  const after=current();
+  assert.equal(after.chapterIV.length,3);
+  assert.deepEqual(after.progress,prev.progress);
+  click('ex-fix');fill('AC');fill('PFFPP',true);fill('BCE');
+  assert.match(html,/5 \/ 5 pkt/);assert.ok(!buttons.has('ex-fix'));
+  assert.deepEqual(current(),after);
+  click('ex-end');click('ex-log-0');assert.match(html,/9 \/ 12 pkt/);
+  click('ex-home');click('all-subjects');click('grade-3');
+  assert.deepEqual(current(),mathBefore);
+  assert.ok(!html.includes('Arkusz A'));
+  console.log('Passed: updated p. 111, 14 prompts, two 12-point papers, grades, partial credit, back, history, retries and profile isolation.');
 }

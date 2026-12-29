@@ -80,7 +80,7 @@ table('tubes','Miejsce pobrania trzech umownych próbek.',[
  table('donor','Uproszczony model zgodności. Każdy symbol oznacza jedną cechę. Porównuj te same kolumny.',[
  ['Osoba','Cecha 1','Cecha 2','Cecha 3'],['Biorca','K','R','S'],['A','K','R','T'],['B','K','R','S'],['C','L','P','T'],['D','L','R','S']]);
  table('school','Rozróżnij codzienne kontakty i możliwe drogi zakażenia HIV.',[
- ['Karta','Sytuacja'],['A','Wspólny posiłek w szkole'],['B','Użycie wspólnej igły z krwią zawierającą HIV'],['C','Nauka przy jednej ławce'],['D','Kontakt dziecka z HIV matki podczas porodu']]);
+ ['Karta','Sytuacja'],['A','Wspólny posiłek w szkole'],['B','Użycie wspólnej igły z krwią zawierającą HIV'],['C','Nauka przy jednej ławce'],['D','Możliwe przeniesienie wirusa z matki na dziecko przy porodzie']]);
  function figure(k){
    if(!drawings[k])throw Error('Nieznany schemat '+k);
    return '<figure class="pop-figure">'+drawings[k]+'<figcaption>'+captions[k]+'</figcaption></figure>';
@@ -159,7 +159,7 @@ table('tubes','Miejsce pobrania trzech umownych próbek.',[
     "no": 7,
     "title": "Zaburzenia funkcjonowania układu odpornościowego",
     "short": "Zaburzenia odporności",
-    "p": "108–110",
+    "p": "108–111",
     "task": "Rozpoznaj mechanizm",
     "a": "air",
     "ref": "WHO · HIV and AIDS   /   NHS · Anaphylaxis   /   Pacjent.gov.pl · Numery alarmowe",
@@ -184,9 +184,11 @@ table('tubes','Miejsce pobrania trzech umownych próbek.',[
         "Dawca przekazuje narząd, a biorca go otrzymuje. Komórki odpornościowe biorcy mogą rozpoznać antygeny dawcy jako obce i zaatakować narząd. Dobór pod względem zgodności tkankowej i leki ograniczające tę reakcję zmniejszają ryzyko odrzucenia."
       ],
       [
-        "HIV i AIDS  •  uzupełnienie według WHO",
-        "HIV to wirus atakujący m.in. limfocyty T CD4. AIDS to zaawansowane stadium zakażenia HIV. Skuteczne leczenie może zapobiec rozwojowi AIDS.",
-        "HIV może przenosić się przez krew, podczas kontaktów seksualnych oraz z matki na dziecko. Wspólna nauka, posiłek czy przytulenie są bezpieczne. Zakażenie wykrywa się odpowiednim testem."
+        "HIV i AIDS  •  s. 111",
+        "HIV atakuje m.in. limfocyty T CD4, które pomagają kierować obroną organizmu. Zakażenie może długo nie dawać objawów. Nieleczone może prowadzić do AIDS, czyli zespołu nabytego niedoboru odporności. Wtedy groźne stają się nawet niektóre zwykle łagodne zakażenia.",
+        "Wirus może przenieść się przez krew, podczas kontaktów seksualnych oraz z matki na dziecko w czasie ciąży, porodu lub karmienia piersią. Używanie sterylnego sprzętu do zastrzyków i stosowanie prezerwatyw ograniczają ryzyko.",
+        "HIV nie przenosi się przez podanie ręki, wspólne sztućce, korzystanie z tej samej łazienki, kaszel, kichanie ani ukąszenia owadów.",
+        "O zakażeniu informuje odpowiedni test. Leki przeciwwirusowe hamują namnażanie HIV i mogą zapobiec rozwojowi AIDS. Przy osłabieniu odporności leczy się też towarzyszące zakażenia."
       ]
     ]
   }

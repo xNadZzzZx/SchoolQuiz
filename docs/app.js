@@ -96,7 +96,7 @@ function home(){
   frame(`<main class="home">${gradePicker()}
     <div class="school-hero"><h1>Wybierz przedmiot</h1><button id="profile-stats" class="secondary">Statystyki</button></div>
     <div class="subjects-grid">${cards}</div>${profilePanel()}
-    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz Edu 1.7.5</p></main>`);
+    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz Edu 1.7.6</p></main>`);
   for(const grade of profiles.grades){
     el('grade-'+grade).onclick=()=>switchPlayer(profiles.forGrade(data,grade).id);
   }
@@ -171,7 +171,7 @@ function openSubject(id){
   s=null;activeSubject=id;activeTopic=null;
   const list=topicsFor(modules,id).sort((a,b)=>Number(!!b.isReview)-Number(!!a.isReview));
   if(younger()&&id==='math')openMath(sub,list);
-  else frame('<main><button id="all-subjects" class="secondary subject-back">‹ Wszystkie przedmioty</button><div class="hero subject-hero"><span class="subject-icon subject-'+esc(sub.color)+'">'+esc(sub.icon)+'</span><div><span class="tag">Klasa '+player().grade+' · Tyczyn</span><h1>'+esc(sub.name)+'</h1><p>Wybierz temat.</p></div></div>'+(list.length?'<div class="topic-list">'+list.map(t=>{const quizzes=topicModules(modules,t.id);return '<button class="topic-card" data-topic="'+esc(t.id)+'"><div class="topic-content"><span class="tag">'+(t.number?'Temat '+esc(t.number):t.isReview?'Dział IV':'Materiały')+(t.unit?' · '+esc(t.unit):'')+'</span><h2>'+esc(t.title)+'</h2>'+topicReference(t)+'<span class="topic-count">'+(t.isReview?'7, 21 lub 35 pytań · bez obliczeń':primaryCount(quizzes)+' pytań · '+quizzes.length+' zestawów quizów')+'</span></div><span class="subject-arrow" aria-hidden="true">›</span></button>';}).join('')+'</div>':'<section class="card empty-subject"><h2>W przygotowaniu</h2><p>W tym przedmiocie nie ma jeszcze pytań. Nowe rozdziały pojawią się po dodaniu materiałów.</p></section>')+'</main>',true);
+  else frame('<main><button id="all-subjects" class="secondary subject-back">‹ Wszystkie przedmioty</button><div class="hero subject-hero"><span class="subject-icon subject-'+esc(sub.color)+'">'+esc(sub.icon)+'</span><div><span class="tag">Klasa '+player().grade+' · Tyczyn</span><h1>'+esc(sub.name)+'</h1><p>Wybierz temat.</p></div></div>'+(list.length?'<div class="topic-list">'+list.map(t=>{const quizzes=topicModules(modules,t.id);return '<button class="topic-card" data-topic="'+esc(t.id)+'"><div class="topic-content"><span class="tag">'+(t.number?'Temat '+esc(t.number):t.isReview?'Dział IV':'Materiały')+(t.unit?' · '+esc(t.unit):'')+'</span><h2>'+esc(t.title)+'</h2>'+topicReference(t)+'<span class="topic-count">'+(t.isReview?'2 arkusze na ocenę · quizy po 7, 21 lub 35 pytań · bez obliczeń':primaryCount(quizzes)+' pytań · '+quizzes.length+' zestawów quizów')+'</span></div><span class="subject-arrow" aria-hidden="true">›</span></button>';}).join('')+'</div>':'<section class="card empty-subject"><h2>W przygotowaniu</h2><p>W tym przedmiocie nie ma jeszcze pytań. Nowe rozdziały pojawią się po dodaniu materiałów.</p></section>')+'</main>',true);
   el('back').onclick=home;el('all-subjects').onclick=home;
   root.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>openTopic(id,b.dataset.topic));
 }
@@ -198,7 +198,8 @@ function openTopic(subjectId,topicId){
   if(younger()&&subjectId==='math'){
     frame('<main class="math-start"><nav class="topic-breadcrumb"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Matematyka</button></nav>'+list.map(chapterCard).join('')+'</main>',true);
   }else if(t.isReview){
-    frame('<main class="pop-learn heart-learn"><nav class="topic-breadcrumb"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Biologia</button></nav><section class="pop-head"><span>DZIAŁ IV · TEMATY 1–7</span><h1>Układ krążenia</h1><p>Krew, serce, naczynia, limfa i odporność</p></section><div class="modules">'+list.map(chapterCard).join('')+'</div></main>',true);
+    frame('<main class="pop-learn heart-learn"><nav class="topic-breadcrumb"><button id="all-subjects" class="secondary subject-back">‹ Przedmioty</button><button id="all-topics" class="secondary subject-back">‹ Biologia</button></nav><section class="pop-head"><span>DZIAŁ IV · TEMATY 1–7</span><h1>Układ krążenia</h1><p>Krew, serce, naczynia, limfa i odporność</p></section>'+window.ChapterExam.intro(player())+'<div class="modules">'+list.map(chapterCard).join('')+'</div></main>',true);
+    window.ChapterExam.bind({player:player(),frame,el,save:store,leave:()=>openTopic(subjectId,topicId)});
   }else if(biologyLessons[topicId]){
     const {lesson,setting,input}=biologyLessons[topicId];
     frame(`<main class="pop-learn heart-learn">
