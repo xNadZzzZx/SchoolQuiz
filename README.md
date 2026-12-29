@@ -1,4 +1,4 @@
-# SchoolQuiz Edu 1.7.3
+# SchoolQuiz Edu 1.7.4
 
 SchoolQuiz działa po polsku na Androidzie i w przeglądarce. Pytania, mapy i rysunki są dostępne offline. Gra nie wymaga konta.
 
@@ -79,6 +79,14 @@ Zestaw zawiera 100 pytań bez obliczeń. W 37 zadaniach odczytujesz schemat lub 
 **Budowa i działanie serca**, rozdział IV „Układ krążenia”, temat 3, strony 92–95. Zacznij od sekcji **Co musisz umieć na sprawdzian**. W ćwiczeniu **Podążaj za krwinką** poznasz 10 kolejnych etapów krążenia. Naciśnij **Ułóż sam**, żeby wybrać drogę przez serce, płuca i ciało.
 
 Każdy z pięciu zestawów ma 20 pytań. Dotyczą budowy serca, przepływu krwi, cyklu pracy serca, pomiarów tętna i ciśnienia oraz doświadczenia z wysiłkiem. W 27 pytaniach skorzystasz ze schematów lub tabeli. Dane w tabeli są przykładowe. Do każdego zadania dołączono objaśnienie i numer strony. Próbny sprawdzian losuje po cztery pytania z każdej części. Możesz także przejść pełny test ze 100 pytań.
+
+### Temat 4. Higiena i choroby układu krwionośnego
+
+Rozdział IV „Układ krążenia”, strony 96–100. Sekcja **Co musisz umieć na sprawdzian** pomaga odróżnić miażdżycę, nadciśnienie, anemię, białaczkę i hemofilię. W ćwiczeniu **Odczytaj wyniki badań** porównujesz dane z przykładowej tabeli dla dorosłych. Wybierz właściwą kolumnę w każdej z 12 prób. Po pomyłce otrzymasz wskazówkę i możesz ponowić próbę. Zadanie służy wyłącznie do nauki czytania tabeli.
+
+Temat zawiera 100 pytań bez obliczeń, w tym 33 z rysunkiem lub tabelą. Pięć części obejmuje profilaktykę, choroby tętnic, anemię i białaczkę, krwawienia oraz badania krwi. Na początek wybierz 5 pytań lub próbny sprawdzian z 20 pytaniami. Możesz przejść pełny zestaw i powtórzyć błędy.
+
+Uzupełnienia do podręcznika obejmują [pierwszą pomoc przy krwawieniu z nosa (NHS)](https://www.nhs.uk/conditions/nosebleed/), [drobne otarcia (NHS)](https://www.nhs.uk/conditions/cuts-and-grazes/), [hematokryt](https://medlineplus.gov/lab-tests/hematocrit-test/) i [OB (MedlinePlus)](https://medlineplus.gov/lab-tests/erythrocyte-sedimentation-rate-esr/). Aplikacja działa offline i nie zbiera danych medycznych.
 
 ## Powtórki i statystyki
 

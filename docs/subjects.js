@@ -5,7 +5,7 @@
     {id:'math',name:'Matematyka',icon:'➗',color:'math',description:'Obliczenia, algebra i geometria'},
     {id:'physics',name:'Fizyka',icon:'⚛',color:'physics',description:'Zjawiska, jednostki i zadania'},
     {id:'chemistry',name:'Chemia',icon:'⚗',color:'chemistry',description:'Pierwiastki, związki i reakcje'},
-    {id:'biology',name:'Biologia',icon:'🌿',color:'biology',description:'Krew, jej krążenie i serce'},
+    {id:'biology',name:'Biologia',icon:'🌿',color:'biology',description:'Układ krążenia · budowa, działanie i zdrowie'},
     {id:'history',name:'Historia',icon:'🏛',color:'history',description:'Wydarzenia, daty i postacie'},
     {id:'polish',name:'Język polski',icon:'📖',color:'polish',description:'Lektury, gramatyka i słownictwo'},
     {id:'english',name:'Język angielski',icon:'ABC',color:'english',description:'Słownictwo i gramatyka'},
@@ -31,7 +31,8 @@
     {id:'geography-population-change',grade:7,subjectId:'geography',number:2,title:'Zmiany liczby ludności',unit:'Rozdział 2. Ludność i urbanizacja w Polsce',book:'Planeta Nowa 7',bookDescription:'Podręcznik do geografii dla klasy 7 szkoły podstawowej',publisher:'Nowa Era',pages:'91–94'},
     {id:'biology-blood',grade:7,subjectId:'biology',number:1,title:'Budowa i funkcje krwi',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'85–87'},
     {id:'biology-circulation',grade:7,subjectId:'biology',number:2,title:'Krążenie krwi',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'88–91'},
-    {id:'biology-heart',grade:7,subjectId:'biology',number:3,title:'Budowa i działanie serca',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'92–95'}
+    {id:'biology-heart',grade:7,subjectId:'biology',number:3,title:'Budowa i działanie serca',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'92–95'},
+    {id:'biology-health',grade:7,subjectId:'biology',number:4,title:'Higiena i choroby układu krwionośnego',unit:'Rozdział IV. Układ krążenia',book:'Biologia · klasa 7',bookDescription:'Podręcznik do biologii dla klasy 7',publisher:'',pages:'96–100'}
   ];
   topics.push(...(window.Math3Topics||[]));
   const legacyTopic=topics[0].id;

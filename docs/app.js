@@ -15,12 +15,14 @@ const population='geography-population-change';
 const heart='biology-heart';
 const blood='biology-blood';
 const circulation='biology-circulation';
+const health='biology-health';
 const biologyLessons={
+  [health]:{lesson:window.HealthLesson,setting:'healthRecall',input:'health-recall'},
   [circulation]:{lesson:window.CirculationLesson,setting:'circulationRecall',input:'circulation-recall'},
   [heart]:{lesson:window.HeartLesson,setting:'heartRecall',input:'heart-recall'},
   [blood]:{lesson:window.BloodLesson,setting:'bloodRecall',input:'blood-recall'}
 };
-const picture=q=>q?.circulationFigure?window.CirculationLesson.figure(q.circulationFigure):q?.bloodFigure?window.BloodLesson.figure(q.bloodFigure):q?.heartFigure?window.HeartLesson.figure(q.heartFigure):q?.popFigure?window.PopulationFigure(q.popFigure):q?.draw?window.MathPicture(q.draw):'';
+const picture=q=>q?.healthFigure?window.HealthLesson.figure(q.healthFigure):q?.circulationFigure?window.CirculationLesson.figure(q.circulationFigure):q?.bloodFigure?window.BloodLesson.figure(q.bloodFigure):q?.heartFigure?window.HeartLesson.figure(q.heartFigure):q?.popFigure?window.PopulationFigure(q.popFigure):q?.draw?window.MathPicture(q.draw):'';
 let s=null,storageOK=profiles.save(storage,data),activeSubject=null,activeTopic=null;
 let modules=[],subjects=[];
 function progress(m,create=true){return profiles.progress(data,m.id,create)}
@@ -45,7 +47,7 @@ function sourceText(m,q){
   return src.pages?label+', str. '+src.pages+(src.book?' · '+src.book:''):src.book;
 }
 function modes(m,p){
-  const mix=m.id==='math3-mix', mock=m.id==='pop-mix'||m.id==='heart-mix'||m.id==='blood-mix'||m.id==='circulation-mix';
+  const mix=m.id==='math3-mix', mock=m.id==='pop-mix'||m.id==='heart-mix'||m.id==='blood-mix'||m.id==='circulation-mix'||m.id==='health-mix';
   const mode=(id,title,sub,disabled=false)=>`<button class="mode" data-m="${esc(m.id)}" data-mode="${id}" ${disabled?'disabled':''}>
     <strong>${title}</strong><span>${sub}</span></button>`;
   return mode('quick',mock?'Próbny sprawdzian':mix?'12 pytań':younger()?'Rozgrzewka':'Szybka gra',mock?'20 pytań · po 4 z każdej części':mix?'Po jednym z każdego tematu':(younger()?5:15)+' losowych pytań')+
@@ -87,7 +89,7 @@ function home(){
   frame(`<main class="home">${gradePicker()}
     <div class="school-hero"><h1>Wybierz przedmiot</h1><button id="profile-stats" class="secondary">Statystyki</button></div>
     <div class="subjects-grid">${cards}</div>${profilePanel()}
-    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz Edu 1.7.3</p></main>`);
+    <p class="note">Wyniki zapisują się na tym urządzeniu. · SchoolQuiz Edu 1.7.4</p></main>`);
   for(const grade of profiles.grades){
     el('grade-'+grade).onclick=()=>switchPlayer(profiles.forGrade(data,grade).id);
   }
@@ -265,7 +267,7 @@ function question(){
   const recall=((activeTopic===population&&player().populationRecall)||(biologyLessons[activeTopic]&&player()[biologyLessons[activeTopic].setting]))&&!s.revealed&&!done;
   const long=younger()&&s.choices.some(c=>c.name.length>10);
   const panel=recall?`<div class="pop-pause">
-      <p>${(activeTopic===blood||activeTopic===circulation)?'Odpowiedz własnymi słowami. Potem porównaj swoją odpowiedź z podanymi.':'Spróbuj odpowiedzieć własnymi słowami lub zapisz obliczenia.'}</p>
+      <p>${(activeTopic===blood||activeTopic===circulation||activeTopic===health)?'Odpowiedz własnymi słowami. Potem porównaj swoją odpowiedź z podanymi.':'Spróbuj odpowiedzieć własnymi słowami lub zapisz obliczenia.'}</p>
       <button id="show-options" class="primary">Pokaż odpowiedzi A–F</button>
     </div>`:`<div class="choices${long?' longer':''}">${s.choices.map((c,i)=>{
       const state=done?(c.id===q.id?' correct':c.id===s.selected?' wrong':' dim'):'';

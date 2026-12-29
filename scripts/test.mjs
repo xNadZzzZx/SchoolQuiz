@@ -14,6 +14,8 @@ await import('../docs/modules/blood.js');
 await import('../docs/blood-figures.js');
 await import('../docs/modules/circulation.js');
 await import('../docs/circulation-figures.js');
+await import('../docs/modules/health.js');
+await import('../docs/health-figures.js');
 await import('../docs/quiz-core.js');
 await import('../docs/profiles.js');
 await import('../docs/subjects.js');
@@ -104,7 +106,7 @@ memory.clear();
 await import('../docs/app.js');
 assert.ok(html.includes('Wybierz przedmiot'));
 assert.ok(html.includes('Matematyka')&&html.includes('Fizyka')&&html.includes('Chemia'));
-assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),547);
+assert.equal(window.SchoolQuizSubjects.primaryCount(grade7),647);
 buttons.get('subject:math').onclick();
 assert.ok(html.includes('W przygotowaniu'));
 assert.ok(!html.includes('data-mode='));
@@ -227,9 +229,9 @@ const math=registry.forGrade(window.QUIZ_MODULES,3);
 const units=math.filter(m=>!m.isAggregate),review=math.find(m=>m.id==='math3-mix');
 const bank=units.flatMap(m=>m.questions);
 assert.equal(units.length,12);
-assert.equal(grade7.length,30);
+assert.equal(grade7.length,36);
 assert.equal(registry.primaryCount(math),240);
-assert.equal(registry.primaryCount(window.QUIZ_MODULES),787);
+assert.equal(registry.primaryCount(window.QUIZ_MODULES),887);
 assert.deepEqual(registry.chapters(math,'math'),math);
 assert.equal(registry.topicsFor(grade7,'math').length,0);
 assert.equal(new Set(bank.map(q=>JSON.stringify([q.prompt,q.draw]))).size,240);
@@ -502,7 +504,7 @@ assert.equal(resultFor('pulse-read'),'72');
 assert.equal(resultFor('flow-connect'),'5 → 1 → 2 → 6');
 assert.equal(resultFor('flow-connect2'),'7 → 3 → 4 → 8');
 click('grade-7');
-assert.ok(html.includes('300 pytań')&&html.includes('247 pytań'));
+assert.ok(html.includes('400 pytań')&&html.includes('247 pytań'));
 click('subject:biology');
 assert.ok(html.includes('Budowa i działanie serca')&&html.includes('Strony 92–95'));
 click('topic:'+heartTopic);
@@ -602,8 +604,8 @@ for(let trial=0;trial<100;trial++){
   for(const m of bloodParts)assert.equal(sample.filter(q=>q.sourceId===m.id).length,4);
 }
 
-assert.deepEqual(registry.topicsFor(grade7,'biology').map(t=>t.number),[1,2,3]);
-assert.equal(registry.primaryCount(registry.chapters(grade7,'biology')),300);
+assert.deepEqual(registry.topicsFor(grade7,'biology').map(t=>t.number),[1,2,3,4]);
+assert.equal(registry.primaryCount(registry.chapters(grade7,'biology')),400);
 assert.ok(!bloodBank.some(q=>/oblicz|wylicz/i.test(q.prompt)));
 const answerFor=id=>bloodBank.find(q=>q.id==='blood-'+id).name;
 assert.equal(answerFor('clot-order'),'C → A → B');
@@ -820,4 +822,137 @@ click('grade-3');
 assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
 assert.ok(!html.includes('Krążenie krwi'));
 console.log('Passed: 100 circulation questions, 37 visual exercises, both routes, hints, 5/20/100 questions and preserved blood and heart results.');
+}
+
+// Chapter IV, topic 4. Verify table comparisons, corrections and history.
+{
+const healthTopic='biology-health';
+const healthModules=registry.topicModules(grade7,healthTopic);
+const healthParts=healthModules.filter(m=>!m.isAggregate);
+const healthTest=healthModules.find(m=>m.id==='health-mix');
+const healthBank=healthParts.flatMap(m=>questions(m));
+assert.equal(healthParts.length,5);
+assert.ok(healthParts.every(m=>m.questions.length===20&&registry.subjectOf(m)==='biology'));
+assert.equal(registry.primaryCount(healthModules),100);
+assert.equal(new Set(healthBank.map(q=>q.prompt)).size,100);
+assert.deepEqual(new Set(healthBank.map(q=>q.id)),new Set(healthTest.questions.map(q=>q.id)));
+assert.equal(window.QuizCore.round(healthTest,'all').length,100);
+assert.equal(healthBank.filter(q=>q.healthFigure).length,33);
+assert.deepEqual([...new Set(healthBank.map(q=>q.sourcePage))].sort((a,b)=>a-b),[96,97,98,99,100]);
+for(const q of healthTest.questions){
+  const origin=sourceModule(healthTest,q);
+  assert.ok(healthParts.includes(origin)&&questions(origin).some(x=>x.id===q.id&&x.name===q.name));
+  assert.equal(registry.sourceOf(origin,q).book,'Biologia · klasa 7');
+  assert.equal(registry.sourceOf(origin,q).pages,q.sourcePage);
+  assert.ok(q.explanation&&q.prompt&&q.name&&q.wrongOptions.every(x=>x.trim()));
+  if(q.healthFigure){
+    const pic=window.HealthLesson.figure(q.healthFigure);
+    assert.ok(pic.includes('<figure')&&pic.includes('</figure>'));
+    assert.ok(pic.includes('<table>')||pic.includes('role="img"'));
+    assert.doesNotMatch(pic,/NaN|undefined|<script|Infinity/);
+  }
+}
+for(let trial=0;trial<100;trial++){
+  const sample=window.QuizCore.round(healthTest,'quick');
+  assert.equal(new Set(sample.map(q=>q.id)).size,20);
+  for(const m of healthParts)assert.equal(sample.filter(q=>q.sourceId===m.id).length,4);
+}
+
+assert.ok(!healthBank.some(q=>/oblicz|wylicz/i.test(q.prompt)));
+const answerFor=id=>healthBank.find(q=>q.id==='health-'+id).name;
+assert.equal(answerFor('habits-fixed'),'I i III');
+assert.equal(answerFor('arteries-sequence'),'B → A → C');
+assert.equal(answerFor('arteries-balloon'),'Angioplastyka');
+assert.equal(answerFor('cells-sample'),'Tylko L');
+assert.equal(answerFor('cells-sample-white'),'Tylko M');
+assert.equal(answerFor('bleeding-danger'),'II i III');
+assert.equal(answerFor('lab-split'),'RBC i HCT');
+assert.equal(answerFor('lab-low'),'PLT');
+assert.equal(answerFor('lab-high'),'OB');
+assert.equal(answerFor('lab-same'),'WBC i PLT');
+const short=window.QuizCore.round(healthTest,'short');
+assert.equal(short.length,5);
+assert.equal(new Set(short.map(q=>q.sourceId)).size,5);
+click('grade-7');
+const savedHeart=structuredClone(P.active(P.load(localStorage)).progress['heart-mix']);
+click('subject:biology');
+assert.ok(html.includes('Higiena i choroby układu krwionośnego')&&html.includes('Strony 96–100'));
+click('topic:'+healthTopic);
+assert.ok(html.includes('Co musisz umieć na sprawdzian')&&html.includes('id="health-study" open'));
+const savedBlood=structuredClone(P.active(P.load(localStorage)).progress['blood-mix']);
+const savedCirculation=structuredClone(P.active(P.load(localStorage)).progress['circulation-mix']);
+click('hl-jump');
+assert.equal(buttons.get('hl-lab').open,true);
+assert.equal(buttons.get('health-study').open,false);
+const labExpected={WBC:[1,1],RBC:[1,0],HGB:[1,1],HCT:[1,0],PLT:[0,0],OB:[2,2]};
+const hl=k=>buttons.get('hl-'+k);
+for(let round=0;round<2;round++){
+  const seen=new Set();
+  for(let n=0;n<12;n++){
+    const [sym,value,col]=hl('prompt').textContent.split(' · ');
+    const key=sym+'-'+col;
+    if(!round&&n<2)assert.equal(key,n?'RBC-mężczyźni':'RBC-kobiety');
+    assert.ok(!seen.has(key));
+    seen.add(key);
+    assert.ok(['kobiety','mężczyźni'].includes(col));
+    assert.ok(hl('table').innerHTML.includes('<td>'+value.split(' ')[0]+'</td>'));
+    const ans=labExpected[sym][col==='kobiety'?0:1];
+    assert.ok(hl('next').disabled);
+    if(!round){
+      click('hl-'+((ans+1)%3));
+      assert.ok(hl('next').disabled);
+      assert.match(hl('feedback').textContent,/Sprawdź jeszcze raz/);
+    }
+    click('hl-'+ans);
+    assert.ok(!hl('next').disabled&&[0,1,2].every(k=>hl(k).disabled));
+    assert.match(hl('feedback').textContent,/Dobrze/);
+    if(n===11)assert.ok(hl('feedback').textContent.includes('• '+(round?12:0)+' z 12'));
+    click('hl-next');
+  }
+  assert.equal(seen.size,12);
+}
+click('hl-quiz');
+assert.equal(hl('lab').open,false);
+assert.ok(!Object.keys(P.active(P.load(localStorage)).progress).some(id=>id.startsWith('health-')));
+const playHealth=(...args)=>playLesson(healthBank,'healthFigure',...args);
+for(const m of healthParts){
+  click(m.id+':all');
+  const played=playHealth(20,false,true);
+  assert.deepEqual(played,new Set(questions(m).map(q=>q.id)));
+  click('tab-errors');
+  assert.equal((html.match(/class="pop-figure"/g)||[]).length,questions(m).filter(q=>q.healthFigure).length);
+  assert.equal(P.progress(P.load(localStorage),m.id).missed.length,20);
+  click('repeat');
+  assert.deepEqual(playHealth(20,false,false),played);
+  assert.equal(P.progress(P.load(localStorage),m.id).missed.length,0);
+  click('home');
+}
+buttons.get('health-recall').onchange({target:{checked:true}});
+click('health-mix:quick');
+assert.equal(P.active(P.load(localStorage)).healthRecall,true);
+assert.equal(P.totals(P.progress(P.load(localStorage),'health-mix')).answered,0);
+const mockHealth=playHealth(20,true,true);
+click('home');
+assert.ok(html.includes('id="health-recall" checked'));
+click('health-mix:missed');
+assert.deepEqual(playHealth(20,true,false),mockHealth);
+click('home');
+buttons.get('health-recall').onchange({target:{checked:false}});
+click('health-mix:all');
+assert.equal(playHealth(100,false,false).size,100);
+const completedHealth=P.active(P.load(localStorage));
+assert.equal(completedHealth.progress['health-mix'].history[0].correct,100);
+assert.deepEqual(completedHealth.progress['all-mixed'],grade7Before.progress['all-mixed']);
+click('home');
+click('health-mix:short');
+assert.equal(playHealth(5,false,false).size,5);
+assert.deepEqual(P.active(P.load(localStorage)).progress['heart-mix'],savedHeart);
+assert.deepEqual(P.active(P.load(localStorage)).progress['blood-mix'],savedBlood);
+assert.deepEqual(P.active(P.load(localStorage)).progress['circulation-mix'],savedCirculation);
+click('home');
+click('all-subjects');
+click('grade-3');
+assert.deepEqual(P.active(P.load(localStorage)),mathBefore);
+assert.ok(!html.includes('Higiena i choroby układu krwionośnego'));
+console.log('Passed: 100 health questions, 33 visual exercises, 12 lab examples with retry and restart, 5/20/100 questions and preserved history.');
 }
